@@ -1,0 +1,150 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: #f7f4ff;
+    background: #100d1c;
+}
+
+.page-header {
+    padding: 32px 7%;
+    background: #19142a;
+    border-bottom: 1px solid #302644;
+}
+
+.page-header h1 {
+    margin: 24px 0 8px;
+    font-size: clamp(28px, 4vw, 42px);
+}
+
+.page-header p {
+    color: #b8aecb;
+}
+
+.back-link {
+    color: #c7a7ff;
+    text-decoration: none;
+}
+
+.workouts-container {
+    width: min(1100px, 90%);
+    margin: 30px auto;
+}
+
+.workout-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+#searchInput {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #403454;
+    border-radius: 12px;
+    background: #1c172b;
+    color: white;
+    font-size: 16px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filter-btn {
+    padding: 10px 16px;
+    border: 1px solid #403454;
+    border-radius: 999px;
+    background: #1c172b;
+    color: #e8e0f5;
+    cursor: pointer;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+    background: #8756df;
+    border-color: #8756df;
+    color: white;
+}
+
+#resultCount {
+    color: #b8aecb;
+    margin: 24px 0 16px;
+}
+
+.workout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.workout-card {
+    padding: 22px;
+    border: 1px solid #302644;
+    border-radius: 18px;
+    background: #1a1528;
+}
+
+.workout-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.workout-type {
+    color: #c7a7ff;
+    font-size: 13px;
+}
+
+.workout-card h3 {
+    margin: 12px 0;
+}
+
+.workout-card p {
+    min-height: 44px;
+    color: #b8aecb;
+    line-height: 1.5;
+}
+
+.workout-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+    color: #ddd2ef;
+    font-size: 14px;
+}
+
+.primary {
+    display: inline-block;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #8756df;
+    color: white;
+    text-decoration: none;
+}
+
+.primary:hover {
+    background: #9a6aef;
+}
+
+.empty-message {
+    padding: 24px 0;
+    color: #b8aecb;
+}
+
+@media (max-width: 600px) {
+    .page-header {
+        padding: 24px 5%;
+    }
+
+    .workouts-container {
+        width: 90%;
+    }
+}

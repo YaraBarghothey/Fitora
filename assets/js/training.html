@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#100d1c">
+
+    <title>FitLife | Training</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="training.css">
+
+    <script>
+        if (localStorage.getItem("fitlifeSetupComplete") !== "true") {
+            window.location.replace("welcome.html");
+        }
+    </script>
+</head>
+
+<body>
+
+<div class="app training-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar training-sidebar">
+
+        <a class="logo training-brand" href="index.html">
+            ✦ Fit<span>Life</span>
+        </a>
+
+        <div class="small-label">MAIN MENU</div>
+
+        <nav>
+            <a class="nav-item" href="index.html">
+                ◫ &nbsp; Dashboard
+            </a>
+
+            <a class="nav-item active" href="workouts.html">
+                ◈ &nbsp; Workouts
+            </a>
+
+            <a class="nav-item" href="index.html">
+                ▦ &nbsp; Schedule
+            </a>
+
+            <a class="nav-item" href="index.html">
+                ♡ &nbsp; Nutrition
+            </a>
+
+            <a class="nav-item" href="index.html">
+                ▥ &nbsp; Progress
+            </a>
+        </nav>
+
+        <div class="small-label second">ACCOUNT</div>
+
+        <nav>
+            <a class="nav-item" href="index.html">
+                ♙ &nbsp; Profile
+            </a>
+
+            <a class="nav-item" href="index.html">
+                ⚙ &nbsp; Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="avatar">FL</div>
+
+            <div>
+                <strong>FitLife Member</strong>
+                <small>Personal account</small>
+            </div>
+        </div>
+
+        <div class="sidebar-note">
+            <span>💜</span>
+            <p>Small steps every day lead to big results.</p>
+        </div>
+
+    </aside>
+
+    <!-- Main Training Content -->
+    <main class="training-main">
+
+        <header class="training-header">
+
+            <div>
+                <p class="eyebrow">YOUR TRAINING SESSION</p>
+                <h1 id="trainingTitle">Loading workout...</h1>
+                <p id="trainingSubtitle">Get ready to move.</p>
+            </div>
+
+            <div class="header-actions">
+                <button
+                        id="beginTrain"
+                        class="training-btn begin-btn"
+                        type="button">
+                    ▶ Begin Train
+                </button>
+
+                <button
+                        id="completeTrain"
+                        class="training-btn complete-btn"
+                        type="button"
+                        disabled>
+                    ✓ Complete Train
+                </button>
+            </div>
+
+        </header>
+
+        <!-- Training Video -->
+        <section class="training-video-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>View Training</h2>
+                    <p>Follow the video while you exercise.</p>
+                </div>
+
+                <span id="videoBadge" class="video-badge">
+                    TRAINING VIDEO
+                </span>
+            </div>
+
+            <div id="videoArea" class="video-area">
+                <p>Loading video...</p>
+            </div>
+
+        </section>
+
+        <!-- Timer -->
+        <section class="timer-card">
+
+            <div class="timer-top">
+                <div>
+                    <p class="eyebrow">TIME REMAINING</p>
+                    <h2 id="timerDisplay">20:00</h2>
+                </div>
+
+                <div class="timer-status" id="timerStatus">
+                    Ready when you are
+                </div>
+            </div>
+
+            <div class="timer-track">
+                <div id="timerProgress" class="timer-progress"></div>
+            </div>
+
+            <div class="timer-bottom">
+                <span>
+                    Goal:
+                    <strong id="goalDuration">20 minutes</strong>
+                </span>
+
+                <span id="elapsedDisplay">Elapsed: 00:00</span>
+            </div>
+
+        </section>
+
+        <!-- Workout Information -->
+        <section class="training-info">
+
+            <div class="info-card">
+                <span class="info-icon">⏱️</span>
+
+                <div>
+                    <p>Duration</p>
+                    <h3 id="infoDuration">20 min</h3>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <span class="info-icon">⚡</span>
+
+                <div>
+                    <p>Difficulty</p>
+                    <h3 id="infoLevel">Beginner</h3>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <span class="info-icon">💪</span>
+
+                <div>
+                    <p>Category</p>
+                    <h3 id="infoType">Cardio</h3>
+                </div>
+            </div>
+
+        </section>
+
+        <a href="workouts.html" class="back-link">
+            ← Back to Workouts
+        </a>
+
+        <footer class="training-footer">
+            FITLIFE © 2026 · Progress at your own pace.
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- Training Notification -->
+<div
+        id="trainingToast"
+        class="training-toast"
+        role="status"
+        aria-live="polite">
+</div>
+
+<!-- Scripts -->
+<script src="workouts-data.js"></script>
+<script src="training.js"></script>
+
+</body>
+</html>

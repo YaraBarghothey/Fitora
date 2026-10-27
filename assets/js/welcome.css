@@ -1,0 +1,391 @@
+
+/* welcome.css */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+            radial-gradient(ellipse at top, #292044 0%, transparent 55%),
+            #0e0d18;
+    color: #f5f3ff;
+    font-family: Arial, sans-serif;
+}
+
+button {
+    font: inherit;
+}
+
+.welcome-page {
+    width: min(100% - 32px, 760px);
+    min-height: 100vh;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 35px 0;
+}
+
+.brand {
+    text-align: center;
+    color: white;
+    text-decoration: none;
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 30px;
+}
+
+.brand span {
+    color: #a78bfa;
+}
+
+.progress {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 25px;
+}
+
+.progress-step {
+    width: 55px;
+    height: 5px;
+    border-radius: 10px;
+    background: #393149;
+}
+
+.progress-step.active {
+    background: #a78bfa;
+}
+
+.welcome-card {
+    padding: clamp(22px, 5vw, 42px);
+    background: rgba(25, 22, 39, 0.96);
+    border: 1px solid #38304b;
+    border-radius: 25px;
+    box-shadow: 0 25px 80px #0003;
+    text-align: center;
+    animation: appear 0.3s ease;
+}
+
+.welcome-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 20px;
+    display: grid;
+    place-items: center;
+    border-radius: 22px;
+    background: #302449;
+    font-size: 32px;
+}
+
+.eyebrow {
+    color: #b9a1ff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.welcome-card h1 {
+    margin: 15px 0 10px;
+    font-size: clamp(25px, 5vw, 36px);
+}
+
+.subtitle {
+    margin: 0;
+    color: #aaa5bd;
+    line-height: 1.6;
+}
+
+.choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 30px 0 25px;
+}
+
+.choice-card {
+    min-height: 175px;
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #f5f3ff;
+    background: #201c30;
+    border: 2px solid #393149;
+    border-radius: 17px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.choice-card:hover {
+    border-color: #a78bfa;
+    transform: translateY(-3px);
+}
+
+.choice-card.selected {
+    border-color: #a78bfa;
+    background: #302449;
+    box-shadow: 0 0 0 3px #a78bfa20;
+}
+
+.choice-icon {
+    font-size: 36px;
+}
+
+.choice-card strong {
+    font-size: 19px;
+}
+
+.choice-card small {
+    color: #aaa5bd;
+    line-height: 1.5;
+}
+
+.continue-btn,
+.back-btn {
+    min-height: 48px;
+    padding: 13px 20px;
+    border: 0;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.continue-btn {
+    width: 100%;
+    background: linear-gradient(100deg, #8b5cf6, #a78bfa);
+    color: white;
+}
+
+.continue-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.bottom-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.bottom-actions .continue-btn {
+    flex: 1;
+}
+
+.back-btn {
+    background: #29243a;
+    color: #ddd6fe;
+}
+
+.footer-text {
+    text-align: center;
+    margin-top: 25px;
+    color: #807895;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .choice-grid {
+        gap: 10px;
+    }
+
+    .choice-card {
+        min-height: 155px;
+        padding: 14px 8px;
+    }
+
+    .choice-card small {
+        font-size: 11px;
+    }
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    min-width: 250px;
+    min-height: 100vh;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    background: #171323;
+    border-right: 1px solid #302644;
+}
+
+.logo {
+    margin-bottom: 35px;
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #b995ff;
+}
+
+.small-label {
+    margin: 15px 0 12px;
+    color: #92869f;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-item {
+    display: block;
+    padding: 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #c9bfd8;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: #302344;
+    color: #c7a7ff;
+}
+
+.sidebar-bottom {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 30px;
+    color: white;
+}
+
+.sidebar-bottom small {
+    display: block;
+    margin-top: 5px;
+    color: #a99bb9;
+}
+
+.avatar {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 50%;
+    background: #8756df;
+    color: white;
+    font-weight: bold;
+}
+
+.welcome-main {
+    flex: 1;
+    min-width: 0;
+    padding: 35px;
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        width: 175px;
+        min-width: 175px;
+        padding: 20px 10px;
+    }
+
+    .welcome-main {
+        padding: 20px 12px;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    .nav-item {
+        padding: 10px 6px;
+        font-size: 13px;
+    }
+}
+
+/* Main layout */
+.app {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.sidebar {
+    flex: 0 0 250px;
+    min-height: 100vh;
+}
+
+.welcome-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+}
+
+.welcome-page {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+/* Keep English text and symbols readable */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.welcome-card {
+    direction: ltr;
+    text-align: center;
+}
+
+.welcome-card[hidden] {
+    display: none !important;
+}
+
+.choice-card {
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        flex-basis: 175px;
+    }
+
+    .welcome-main {
+        padding: 20px 12px;
+    }
+}
