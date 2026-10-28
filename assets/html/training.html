@@ -8,8 +8,8 @@
 
     <title>FitLife | Training</title>
 
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="training.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/training.css">
 
     <script>
         if (localStorage.getItem("fitlifeSetupComplete") !== "true") {
@@ -107,6 +107,9 @@
                         disabled>
                     ✓ Complete Train
                 </button>
+                <button id="undoCompleteBtn" type="button" style="display: none;">
+                    Undo Complete Training
+                </button>
             </div>
 
         </header>
@@ -133,7 +136,7 @@
 
         <!-- Timer -->
         <section class="timer-card">
-
+            <div id="timer">00:00</div>
             <div class="timer-top">
                 <div>
                     <p class="eyebrow">TIME REMAINING</p>
@@ -213,8 +216,8 @@
 </div>
 
 <!-- Scripts -->
-<script src="workouts-data.js"></script>
-<script src="training.js"></script>
+<script src="../js/workouts-data.js"></script>
+<script src="../js/training.js"></script>
 
 </body>
 </html>

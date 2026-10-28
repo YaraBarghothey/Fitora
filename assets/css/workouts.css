@@ -1,0 +1,347 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: #f7f4ff;
+    background: #100d1c;
+}
+
+.page-header {
+    padding: 32px 7%;
+    background: #19142a;
+    border-bottom: 1px solid #302644;
+}
+
+.page-header h1 {
+    margin: 24px 0 8px;
+    font-size: clamp(28px, 4vw, 42px);
+}
+
+.page-header p {
+    color: #b8aecb;
+}
+
+.back-link {
+    color: #c7a7ff;
+    text-decoration: none;
+}
+
+.workouts-container {
+    width: min(1100px, 90%);
+    margin: 30px auto;
+}
+
+.workout-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+#searchInput {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #403454;
+    border-radius: 12px;
+    background: #1c172b;
+    color: white;
+    font-size: 16px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filter-btn {
+    padding: 10px 16px;
+    border: 1px solid #403454;
+    border-radius: 999px;
+    background: #1c172b;
+    color: #e8e0f5;
+    cursor: pointer;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+    background: #8756df;
+    border-color: #8756df;
+    color: white;
+}
+
+#resultCount {
+    color: #b8aecb;
+    margin: 24px 0 16px;
+}
+
+.workout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.workout-card {
+    padding: 22px;
+    border: 1px solid #302644;
+    border-radius: 18px;
+    background: #1a1528;
+}
+
+.workout-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.workout-type {
+    color: #c7a7ff;
+    font-size: 13px;
+}
+
+.workout-card h3 {
+    margin: 12px 0;
+}
+
+.workout-card p {
+    min-height: 44px;
+    color: #b8aecb;
+    line-height: 1.5;
+}
+
+.workout-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+    color: #ddd2ef;
+    font-size: 14px;
+}
+
+.primary {
+    display: inline-block;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #8756df;
+    color: white;
+    text-decoration: none;
+}
+
+.primary:hover {
+    background: #9a6aef;
+}
+
+.empty-message {
+    padding: 24px 0;
+    color: #b8aecb;
+}
+
+@media (max-width: 600px) {
+    .page-header {
+        padding: 24px 5%;
+    }
+
+    .workouts-container {
+        width: 90%;
+    }
+}
+
+/* ==================================
+   SIDEBAR NAVIGATION FIX
+   ================================== */
+
+/* All sidebar navigation items */
+.sidebar .nav-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+
+    text-decoration: none !important;
+    color: #b9a9d8;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+/* Remove underline from links */
+.sidebar a.nav-item,
+.sidebar a.nav-item:link,
+.sidebar a.nav-item:visited,
+.sidebar a.nav-item:hover,
+.sidebar a.nav-item:active {
+    text-decoration: none !important;
+}
+
+/* Hover effect */
+.sidebar .nav-item:hover {
+    background-color: rgba(176, 124, 245, 0.12);
+    color: #ffffff;
+}
+
+/* Selected page */
+.sidebar .nav-item.active,
+.sidebar .nav-item.active:hover {
+    background-color: #35254f;
+    color: #ffffff;
+    border-left: 2px solid #b07cf5;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+/* =====================================
+   FITLIFE - DASHBOARD SIDEBAR STYLE
+   ===================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+/* Match Dashboard font */
+body {
+    font-family: 'DM Sans', sans-serif;
+}
+
+/* Sidebar */
+.app .sidebar {
+    width: 238px;
+    min-width: 238px;
+    flex: 0 0 238px;
+    background: #13101f;
+    border-right: 1px solid #302945;
+    padding: 31px 17px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* FitLife Logo */
+.sidebar .logo {
+    display: block;
+    font-family: 'Outfit', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #ffffff;
+    text-decoration: none;
+    margin: 0 15px 52px;
+}
+
+.sidebar .logo span {
+    color: #a679ff;
+}
+
+/* MAIN MENU and ACCOUNT */
+.sidebar .small-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #6f6787;
+    font-weight: 800;
+    margin: 0 14px 15px;
+}
+
+.sidebar .small-label.second {
+    margin-top: 35px;
+}
+
+/* Navigation spacing */
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* All sidebar buttons */
+.sidebar .nav-item,
+.sidebar a.nav-item,
+.sidebar button.nav-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 14px 17px;
+    margin: 4px 0;
+    border: 0;
+    border-left: 3px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: #a8a1bc;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: left;
+    text-decoration: none !important;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+/* Hover */
+.sidebar .nav-item:hover {
+    background: #30234c;
+    color: #d9c5ff;
+    text-decoration: none !important;
+}
+
+/* Selected page */
+.sidebar .nav-item.active,
+.sidebar .nav-item.active:hover,
+.sidebar a.nav-item.active:visited {
+    background: #30234c;
+    color: #d9c5ff;
+    border-left: 3px solid #a679ff;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+
+/* Account information */
+.sidebar .sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid #302945;
+    padding-top: 22px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 12px;
+}
+
+.sidebar .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #6f4caa;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+}
+
+/* Responsive */
+@media (max-width: 760px) {
+    .app .sidebar {
+        width: 100%;
+        min-width: 0;
+        flex: none;
+        min-height: auto;
+        padding: 13px;
+    }
+
+    .sidebar .logo {
+        margin: 0 0 12px;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 5px;
+    }
+
+    .sidebar .nav-item {
+        width: auto;
+        white-space: nowrap;
+    }
+}

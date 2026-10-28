@@ -1,3 +1,4 @@
+
 "use strict";
 
 // =============================
@@ -14,6 +15,8 @@ let suggestedPlan = [];
 let weekStart = getMonday(new Date());
 let variation = 0;
 let toastTimer;
+let workoutToDelete = null;
+let selectedDate = "";
 
 // =============================
 // DATE HELPERS
@@ -70,6 +73,7 @@ function loadWorkouts() {
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
         const data = JSON.parse(saved || "[]");
+
         return Array.isArray(data) ? data : [];
     } catch {
         return [];
@@ -91,6 +95,8 @@ function saveWorkouts() {
 
 function showToast(message) {
     const toast = $("toast");
+
+    if (!toast) return;
 
     toast.textContent = message;
     toast.classList.add("show");
@@ -120,6 +126,11 @@ function openPanel(panelId) {
 
 $("manualModeBtn").addEventListener("click", () => {
     resetManualForm();
+
+    selectedDate = $("workoutDate").value;
+    weekStart = getMonday(parseDate(selectedDate));
+
+    renderCalendar();
     openPanel("manualPanel");
 });
 
@@ -146,12 +157,37 @@ function resetManualForm() {
     editingId = null;
 
     $("workoutForm").reset();
+
     $("workoutDate").value = dateKey(new Date());
     $("workoutTime").value = "17:00";
     $("workoutDuration").value = "30";
 
     $("manualTitle").textContent = "Add New Workout";
-    $("saveWorkoutBtn").textContent = "Save Workout";
+    $("saveWorkoutBtn").textContent = "Add Workout";
+}
+
+$("workoutDate").addEventListener("change", () => {
+    const value = $("workoutDate").value;
+
+    selectedDate = value;
+
+    if (value) {
+        weekStart = getMonday(parseDate(value));
+    }
+
+    renderCalendar();
+});
+
+function openWorkoutForDate(value) {
+    resetManualForm();
+
+    selectedDate = value;
+    weekStart = getMonday(parseDate(value));
+
+    $("workoutDate").value = value;
+
+    renderCalendar();
+    openPanel("manualPanel");
 }
 
 function hasConflict(item, excludedId = null) {
@@ -178,7 +214,12 @@ $("workoutForm").addEventListener("submit", event => {
         completed: existing ? existing.completed : false
     };
 
-    if (!workout.type || !workout.date || !workout.time) {
+    if (
+        !workout.type ||
+        !workout.date ||
+        !workout.time ||
+        !workout.duration
+    ) {
         showToast("Please complete all required fields.");
         return;
     }
@@ -188,7 +229,9 @@ $("workoutForm").addEventListener("submit", event => {
         return;
     }
 
-    if (editingId) {
+    const isEditing = editingId !== null;
+
+    if (isEditing) {
         workouts = workouts.map(w =>
             w.id === editingId ? workout : w
         );
@@ -196,12 +239,19 @@ $("workoutForm").addEventListener("submit", event => {
         workouts.push(workout);
     }
 
+    selectedDate = workout.date;
+    weekStart = getMonday(parseDate(workout.date));
+
     saveWorkouts();
     resetManualForm();
 
     $("manualPanel").classList.add("hidden");
 
-    showToast("Workout saved successfully!");
+    showToast(
+        isEditing
+            ? "Workout updated successfully!"
+            : "Workout added successfully!"
+    );
 });
 
 // =============================
@@ -315,6 +365,7 @@ $("regenerateBtn").addEventListener(
 
 function renderPreview() {
     const container = $("previewWorkouts");
+
     container.innerHTML = "";
 
     suggestedPlan.forEach((workout, index) => {
@@ -380,6 +431,9 @@ $("saveGeneratedBtn").addEventListener("click", () => {
 
     workouts.push(...suggestedPlan);
 
+    selectedDate = suggestedPlan[0].date;
+    weekStart = getMonday(parseDate(selectedDate));
+
     saveWorkouts();
 
     suggestedPlan = [];
@@ -387,9 +441,9 @@ $("saveGeneratedBtn").addEventListener("click", () => {
     $("generatedPreview").classList.add("hidden");
     $("generatorPanel").classList.add("hidden");
 
-    showToast("Your schedule has been saved!");
+    showToast("Your schedule has been added!");
 
-    document.querySelector(".calendar-grid").scrollIntoView({
+    $("calendarGrid").scrollIntoView({
         behavior: "smooth",
         block: "center"
     });
@@ -420,6 +474,7 @@ function createWorkoutRow(workout, preview = false) {
     name.textContent = workout.type;
 
     const description = document.createElement("small");
+
     description.textContent =
         formatDate(workout.date) +
         " · " + workout.time +
@@ -437,18 +492,24 @@ function createWorkoutRow(workout, preview = false) {
     const actions = document.createElement("div");
     actions.className = "row-actions";
 
+    // COMPLETE / UNDO
     const completeBtn = document.createElement("button");
+    completeBtn.type = "button";
+
     completeBtn.textContent = workout.completed
         ? "Undo"
         : "Complete";
 
     completeBtn.addEventListener("click", () => {
         workout.completed = !workout.completed;
+
         saveWorkouts();
         showToast("Workout status updated!");
     });
 
+    // EDIT
     const editBtn = document.createElement("button");
+    editBtn.type = "button";
     editBtn.textContent = "Edit";
 
     editBtn.addEventListener("click", () => {
@@ -462,23 +523,23 @@ function createWorkoutRow(workout, preview = false) {
         $("manualTitle").textContent = "Edit Workout";
         $("saveWorkoutBtn").textContent = "Save Changes";
 
+        selectedDate = workout.date;
+        weekStart = getMonday(parseDate(workout.date));
+
+        renderCalendar();
         openPanel("manualPanel");
     });
 
+    // DELETE - PURPLE MODAL
     const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
     deleteBtn.textContent = "Delete";
 
     deleteBtn.addEventListener("click", () => {
-        const confirmed = confirm(
-            "Are you sure you want to delete this workout?"
-        );
+        workoutToDelete = workout.id;
 
-        if (!confirmed) return;
-
-        workouts = workouts.filter(w => w.id !== workout.id);
-
-        saveWorkouts();
-        showToast("Workout deleted successfully!");
+        deleteModal.classList.remove("hidden");
+        confirmDeleteBtn.focus();
     });
 
     actions.append(completeBtn, editBtn, deleteBtn);
@@ -493,13 +554,16 @@ function createWorkoutRow(workout, preview = false) {
 
 function renderWorkoutList() {
     const container = $("workoutList");
+
     container.innerHTML = "";
 
     if (workouts.length === 0) {
         const empty = document.createElement("div");
         empty.className = "empty-message";
+
         empty.textContent =
             "No workouts scheduled yet. Create your first plan!";
+
         container.appendChild(empty);
         return;
     }
@@ -521,9 +585,8 @@ function renderWorkoutList() {
 
 function renderCalendar() {
     const calendar = $("calendarGrid");
-    calendar.innerHTML = "";
 
-    const today = dateKey(new Date());
+    calendar.innerHTML = "";
 
     const end = addDays(weekStart, 6);
 
@@ -539,9 +602,27 @@ function renderCalendar() {
         const day = document.createElement("div");
         day.className = "calendar-day";
 
-        if (key === today) {
-            day.classList.add("today");
+        if (key === selectedDate) {
+            day.classList.add("selected-day");
         }
+
+        day.setAttribute("role", "button");
+        day.setAttribute("tabindex", "0");
+        day.setAttribute(
+            "aria-label",
+            "Add workout on " + formatDate(key)
+        );
+
+        day.addEventListener("click", () => {
+            openWorkoutForDate(key);
+        });
+
+        day.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openWorkoutForDate(key);
+            }
+        });
 
         const dayName = document.createElement("div");
         dayName.className = "day-name";
@@ -575,6 +656,10 @@ function renderCalendar() {
     }
 }
 
+// =============================
+// CALENDAR NAVIGATION
+// =============================
+
 $("prevWeek").addEventListener("click", () => {
     weekStart = addDays(weekStart, -7);
     renderCalendar();
@@ -587,6 +672,7 @@ $("nextWeek").addEventListener("click", () => {
 
 $("currentWeek").addEventListener("click", () => {
     weekStart = getMonday(new Date());
+    selectedDate = "";
     renderCalendar();
 });
 
@@ -597,16 +683,25 @@ $("currentWeek").addEventListener("click", () => {
 function renderStatistics() {
     const now = new Date();
 
-    const completed = workouts.filter(
-        workout => workout.completed
+    const completed = workouts.filter(workout =>
+        workout.completed
     ).length;
 
     const upcoming = workouts.filter(workout => {
+        if (workout.completed) {
+            return false;
+        }
+
+        if (!workout.date || !workout.time) {
+            return false;
+        }
+
         const sessionDate = new Date(
             workout.date + "T" + workout.time
         );
 
-        return !workout.completed && sessionDate >= now;
+        return !isNaN(sessionDate.getTime()) &&
+            sessionDate >= now;
     }).length;
 
     $("scheduledCount").textContent = workouts.length;
@@ -625,6 +720,57 @@ function renderAll() {
 }
 
 // =============================
+// DELETE CONFIRMATION MODAL
+// =============================
+
+const deleteModal = $("deleteModal");
+const cancelDeleteBtn = $("cancelDeleteBtn");
+const confirmDeleteBtn = $("confirmDeleteBtn");
+
+function closeDeleteModal() {
+    deleteModal.classList.add("hidden");
+    workoutToDelete = null;
+}
+
+// CANCEL
+cancelDeleteBtn.addEventListener("click", () => {
+    closeDeleteModal();
+});
+
+// CONFIRM DELETE
+confirmDeleteBtn.addEventListener("click", () => {
+    if (workoutToDelete === null) {
+        return;
+    }
+
+    workouts = workouts.filter(
+        workout => workout.id !== workoutToDelete
+    );
+
+    closeDeleteModal();
+    saveWorkouts();
+
+    showToast("Workout deleted successfully!");
+});
+
+// CLICK OUTSIDE
+deleteModal.addEventListener("click", event => {
+    if (event.target === deleteModal) {
+        closeDeleteModal();
+    }
+});
+
+// ESCAPE KEY
+document.addEventListener("keydown", event => {
+    if (
+        event.key === "Escape" &&
+        !deleteModal.classList.contains("hidden")
+    ) {
+        closeDeleteModal();
+    }
+});
+
+// =============================
 // INITIALIZATION
 // =============================
 
@@ -637,3 +783,8 @@ $("todayDate").textContent =
 
 resetManualForm();
 renderAll();
+
+// AUTO UPDATE UPCOMING WORKOUTS
+setInterval(() => {
+    renderStatistics();
+}, 60000);

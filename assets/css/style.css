@@ -730,3 +730,65 @@ dialog p {
         font-size: 30px;
     }
 }
+
+/* ==================================
+   SIDEBAR LINKS - REMOVE UNDERLINE
+   ================================== */
+
+.sidebar a.nav-item,
+.sidebar a.nav-item:link,
+.sidebar a.nav-item:visited,
+.sidebar a.nav-item:hover,
+.sidebar a.nav-item:active,
+.sidebar a.nav-item:focus {
+    text-decoration: none !important;
+}
+
+/* Normal sidebar links */
+.sidebar a.nav-item,
+.sidebar a.nav-item:visited {
+    color: #a8a1bc;
+}
+
+/* Hover effect */
+.sidebar a.nav-item:hover {
+    background: #30234c;
+    color: #d9c5ff;
+}
+
+/* Active page */
+.sidebar a.nav-item.active,
+.sidebar a.nav-item.active:visited,
+.sidebar a.nav-item.active:hover {
+    background: #30234c;
+    color: #d9c5ff;
+    border-left: 3px solid var(--accent);
+}
+
+/* Remove underline from Add link */
+a.text-button,
+a.text-button:link,
+a.text-button:visited,
+a.text-button:hover,
+a.text-button:active {
+    text-decoration: none !important;
+}
+
+/* Same font size for all sidebar items */
+
+.sidebar .nav-item,
+.sidebar a.nav-item,
+.sidebar button.nav-item {
+    font-family: 'DM Sans', sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+}
+
+/* Keep selected page purple */
+.sidebar .nav-item.active {
+    background: #30234c;
+    color: #d9c5ff;
+    border-left: 3px solid var(--accent);
+}
+

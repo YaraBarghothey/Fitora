@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FitLife Dashboard</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- JavaScript -->
+    <script src="../js/script.js" defer></script>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <aside class="sidebar">
+
+        <a class="logo" href="index.html">
+            ✦ Fit<span>Life</span>
+        </a>
+
+        <div class="small-label">MAIN MENU</div>
+
+        <nav>
+
+            <a class="nav-item active"
+               href="index.html"
+               aria-current="page">
+                ◫ &nbsp; Dashboard
+            </a>
+
+            <a class="nav-item" href="welcome.html">
+                ◈ &nbsp; Workouts
+            </a>
+
+            <a class="nav-item" href="schedule.html">
+                ▦ &nbsp; Schedule
+            </a>
+
+            <a class="nav-item" href="nutrition.html">
+                ♡ &nbsp; Nutrition
+            </a>
+
+            <a class="nav-item" href="progress.html">
+                ▥ &nbsp; Progress
+            </a>
+
+        </nav>
+
+        <div class="small-label second">ACCOUNT</div>
+
+        <nav>
+
+            <!-- PROFILE -->
+            <a class="nav-item" href="profile.html">
+                ♙ &nbsp; Profile
+            </a>
+
+            <!-- SETTINGS -->
+            <button class="nav-item"
+                    type="button"
+                    data-page="Settings">
+                ⚙ &nbsp; Settings
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="avatar">FL</div>
+
+            <div>
+                <strong>FitLife Member</strong>
+                <small>Personal account</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =========================
+         MAIN DASHBOARD
+    ========================= -->
+
+    <main>
+
+        <!-- HEADER -->
+
+        <header>
+
+            <div>
+
+                <div class="eyebrow">
+                    YOUR FITNESS JOURNEY ✦
+                </div>
+
+                <h1 id="pageTitle">
+                    Dashboard <span>Overview</span>
+                </h1>
+
+                <p>
+                    Welcome back! Every little step counts.
+                </p>
+
+            </div>
+
+            <div class="header-actions">
+
+                <span id="today"></span>
+
+                <button class="outline"
+                        type="button"
+                        id="notifyBtn">
+                    ♧ Notifications
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- =========================
+             HERO SECTION
+        ========================= -->
+
+        <section class="hero">
+
+            <div>
+
+                <div class="pill">
+                    ✦ YOUR FITNESS JOURNEY
+                </div>
+
+                <h2>
+                    Build strength.<br>
+                    <em>Feel unstoppable.</em>
+                </h2>
+
+                <p>
+                    Make every workout count. Keep moving toward
+                    your goals, one day at a time.
+                </p>
+
+                <button class="primary"
+                        type="button"
+                        id="startBtn">
+                    Start a Workout →
+                </button>
+
+            </div>
+
+            <div class="hero-art">
+
+                <div class="orbit o1"></div>
+
+                <div class="orbit o2"></div>
+
+                <div class="hero-symbol">
+                    ✦
+                </div>
+
+                <div class="floating f1">
+                    ⚡ KEEP GOING
+                </div>
+
+                <div class="floating f2">
+                    ★ YOUR PACE
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             STATISTICS CARDS
+        ========================= -->
+
+        <section class="stats">
+
+            <!-- WORKOUTS COMPLETED -->
+
+            <div class="stat">
+
+                <div class="stat-head">
+                    Workouts completed
+                    <span>◈</span>
+                </div>
+
+                <div class="value"
+                     id="workoutsCount">
+                    12
+                </div>
+
+                <small>This month</small>
+
+                <div class="mini-line">
+                    ▂▃▂▅▄▆▅█
+                </div>
+
+            </div>
+
+
+            <!-- ACTIVE MINUTES -->
+
+            <div class="stat">
+
+                <div class="stat-head">
+                    Active minutes
+                    <span>◷</span>
+                </div>
+
+                <div class="value"
+                     id="minutesCount">
+                    340 <sup>min</sup>
+                </div>
+
+                <small>This week</small>
+
+                <div class="mini-line violet">
+                    ▃▄▆▄▅▇█▆
+                </div>
+
+            </div>
+
+
+            <!-- WEEKLY GOAL -->
+
+            <div class="stat">
+
+                <div class="stat-head">
+                    Weekly goal
+                    <span>◎</span>
+                </div>
+
+                <div class="value"
+                     id="goalCount">
+                    3 <sup>/ 5 days</sup>
+                </div>
+
+                <small>
+                    Keep up your consistency
+                </small>
+
+                <div class="progress">
+                    <div id="goalBar"></div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             DASHBOARD CONTENT
+        ========================= -->
+
+        <div class="content-grid">
+
+
+            <!-- ACTIVITY OVERVIEW -->
+
+            <section class="panel activity">
+
+                <div class="section-head">
+
+                    <div>
+                        <h3>Activity Overview</h3>
+                        <p>Workout minutes this week</p>
+                    </div>
+
+                    <span class="tag">
+                        This week
+                    </span>
+
+                </div>
+
+                <div class="chart"
+                     id="activityChart">
+                </div>
+
+            </section>
+
+
+            <!-- WEEKLY GOALS -->
+
+            <section class="panel goals">
+
+                <div class="section-head">
+
+                    <div>
+                        <h3>Weekly Goals</h3>
+                        <p>Your activity checklist</p>
+                    </div>
+
+                    <span class="tag">
+                        ● LIVE
+                    </span>
+
+                </div>
+
+                <div class="ring"
+                     id="goalRing">
+
+                    <div>
+                        <strong id="goalPercent">
+                            60%
+                        </strong>
+
+                        <small>Completed</small>
+                    </div>
+
+                </div>
+
+                <p class="center">
+                    Aim for 5 active days this week
+                </p>
+
+                <button class="secondary"
+                        type="button"
+                        id="goalBtn">
+                    Log an active day +
+                </button>
+
+            </section>
+
+
+            <!-- =========================
+                 RECOMMENDED WORKOUTS
+            ========================= -->
+
+            <section class="panel workouts">
+
+                <div class="section-head">
+
+                    <div>
+                        <h3>Recommended Workouts</h3>
+                        <p>Pick something you enjoy</p>
+                    </div>
+
+                    <button class="text-button"
+                            type="button"
+                            id="allBtn">
+                        View all →
+                    </button>
+
+                </div>
+
+
+                <div class="workout-list">
+
+                    <!-- STRENGTH TRAINING -->
+
+                    <button class="workout-card"
+                            type="button"
+                            data-workout="Strength Training">
+
+                        <span class="workout-icon purple">
+                            ✦
+                        </span>
+
+                        <span>
+                            <strong>Strength Training</strong>
+                            <small>Full body • 30 min</small>
+                        </span>
+
+                        <b>→</b>
+
+                    </button>
+
+
+                    <!-- CARDIO -->
+
+                    <button class="workout-card"
+                            type="button"
+                            data-workout="Cardio Session">
+
+                        <span class="workout-icon pink">
+                            ♥
+                        </span>
+
+                        <span>
+                            <strong>Cardio Session</strong>
+                            <small>Endurance • 20 min</small>
+                        </span>
+
+                        <b>→</b>
+
+                    </button>
+
+
+                    <!-- YOGA -->
+
+                    <button class="workout-card"
+                            type="button"
+                            data-workout="Yoga & Mobility">
+
+                        <span class="workout-icon blue">
+                            ☼
+                        </span>
+
+                        <span>
+                            <strong>Yoga & Mobility</strong>
+                            <small>Recovery • 25 min</small>
+                        </span>
+
+                        <b>→</b>
+
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 MY SCHEDULE
+            ========================= -->
+
+            <section class="panel schedule">
+
+                <div class="section-head">
+
+                    <div>
+                        <h3>My Schedule</h3>
+                        <p>Plan your next session</p>
+                    </div>
+
+                    <a class="text-button"
+                       href="schedule.html">
+                        + Add
+                    </a>
+
+                </div>
+
+
+                <div id="scheduleList">
+
+                    <!-- MONDAY -->
+
+                    <div class="schedule-row">
+
+                        <span>MON</span>
+
+                        <div>
+                            <strong>Strength Training</strong>
+                            <small>
+                                6:00 PM · 30 minutes
+                            </small>
+                        </div>
+
+                        <i>Planned</i>
+
+                    </div>
+
+
+                    <!-- WEDNESDAY -->
+
+                    <div class="schedule-row">
+
+                        <span>WED</span>
+
+                        <div>
+                            <strong>Cardio Session</strong>
+                            <small>
+                                5:30 PM · 20 minutes
+                            </small>
+                        </div>
+
+                        <i>Planned</i>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <footer>
+            FITLIFE © 2026 · Progress at your own pace.
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- =========================
+     NOTIFICATIONS
+========================= -->
+
+<div class="toast"
+     id="toast"
+     role="status"
+     aria-live="polite">
+</div>
+
+
+<!-- =========================
+     WORKOUT POPUP
+========================= -->
+
+<dialog id="workoutDialog">
+
+    <form method="dialog">
+
+        <h3 id="dialogTitle">
+            Workout
+        </h3>
+
+        <p>
+            Choose how you'd like to start.
+        </p>
+
+        <div class="timer"
+             id="timer">
+            00:00
+        </div>
+
+        <div class="dialog-actions">
+
+            <button type="button"
+                    class="primary"
+                    id="timerBtn">
+                Start timer
+            </button>
+
+            <button type="button"
+                    class="secondary"
+                    id="completeBtn">
+                Mark complete
+            </button>
+
+            <button class="outline"
+                    value="cancel">
+                Close
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+</body>
+</html>

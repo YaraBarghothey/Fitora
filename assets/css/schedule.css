@@ -1,3 +1,4 @@
+
 :root {
     --bg: #100c1b;
     --sidebar: #151020;
@@ -488,10 +489,30 @@ button {
     min-height: 145px;
     padding: 12px 9px;
     overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: background-color .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease;
 }
 
-.calendar-day.today {
-    border-color: var(--lavender);
+.calendar-day:hover {
+    background: #302342;
+    border-color: #a978f5;
+}
+
+.calendar-day.selected-day {
+    border: 2px solid #b47aff;
+    background: #352447;
+    box-shadow: 0 0 12px rgba(180, 122, 255, .18);
+}
+
+.calendar-day.selected-day .day-number {
+    color: #d6b0ff;
+}
+
+.calendar-day:focus-visible {
+    outline: 2px solid #d6b0ff;
+    outline-offset: 3px;
 }
 
 .day-name {
@@ -527,6 +548,8 @@ button {
     border-radius: 12px;
 }
 
+/* TOAST */
+
 .toast {
     position: fixed;
     bottom: 25px;
@@ -545,6 +568,111 @@ button {
 
 .toast.show {
     opacity: 1;
+}
+
+/* DELETE CONFIRMATION MODAL */
+
+.delete-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(8, 5, 18, 0.78);
+    backdrop-filter: blur(6px);
+    padding: 20px;
+}
+
+.delete-modal.hidden {
+    display: none;
+}
+
+.delete-modal-box {
+    width: 100%;
+    max-width: 430px;
+    padding: 38px 30px;
+    text-align: center;
+    background: #251936;
+    border: 1px solid #67458a;
+    border-radius: 22px;
+    box-shadow: 0 20px 65px rgba(0, 0, 0, 0.45);
+    animation: deleteModalAppear 0.25s ease;
+}
+
+.delete-modal-icon {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: #432655;
+    color: #e2a8ff;
+    font-size: 34px;
+}
+
+.delete-modal-box h2 {
+    margin: 0 0 14px;
+    color: white;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.delete-modal-box p {
+    margin: 0 0 28px;
+    color: #c9b8d9;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.delete-modal-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.delete-cancel-btn,
+.delete-confirm-btn {
+    flex: 1;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.delete-cancel-btn {
+    background: #3b2b50;
+    color: white;
+}
+
+.delete-cancel-btn:hover {
+    background: #503b68;
+}
+
+.delete-confirm-btn {
+    background: linear-gradient(135deg, #bd83f8, #9254e8);
+    color: #160d22;
+}
+
+.delete-confirm-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(170, 110, 245, 0.35);
+}
+
+@keyframes deleteModalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 /* RESPONSIVE */
@@ -636,4 +764,77 @@ button {
         flex-direction: column;
         align-items: flex-start;
     }
+
+    .delete-modal-actions {
+        flex-direction: column;
+    }
+}
+
+/* ==================================
+   SIDEBAR NAVIGATION FIX
+   ================================== */
+
+/* All sidebar navigation items */
+.sidebar .nav-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+
+    text-decoration: none !important;
+    color: #b9a9d8;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+/* Remove underline from links */
+.sidebar a.nav-item,
+.sidebar a.nav-item:link,
+.sidebar a.nav-item:visited,
+.sidebar a.nav-item:hover,
+.sidebar a.nav-item:active {
+    text-decoration: none !important;
+}
+
+/* Hover effect */
+.sidebar .nav-item:hover {
+    background-color: rgba(176, 124, 245, 0.12);
+    color: #ffffff;
+}
+
+/* Selected page */
+.sidebar .nav-item.active,
+.sidebar .nav-item.active:hover {
+    background-color: #35254f;
+    color: #ffffff;
+    border-left: 2px solid #b07cf5;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+/* Sidebar links - consistent appearance */
+.sidebar .nav-item {
+    font-family: 'DM Sans', Arial, sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+}
+
+.sidebar a.nav-item,
+.sidebar a.nav-item:link,
+.sidebar a.nav-item:visited,
+.sidebar a.nav-item:hover,
+.sidebar a.nav-item:active {
+    text-decoration: none !important;
+}
+
+/* Only active page gets the highlight */
+.sidebar .nav-item.active {
+    background: #30234c;
+    color: #d9c5ff;
+    border-left: 3px solid #a679ff;
 }
