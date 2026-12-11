@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FitLife - Workouts</title>
     <link rel="stylesheet" href="../css/workouts.css">
+    <link rel="stylesheet" href="../css/layout.css">
 
     <script>
         if (localStorage.getItem("fitlifeSetupComplete") !== "true") {
@@ -16,7 +17,7 @@
 
 <body>
 <header class="page-header">
-    <a class="back-link" href="index.html">← Dashboard</a>
+    <a class="back-link" href="index.php">← Dashboard</a>
     <h1>Choose Your Workout</h1>
     <p>Find a workout that fits your training plan.</p>
 </header>

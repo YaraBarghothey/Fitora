@@ -1,3 +1,5 @@
+<?php require_once __DIR__ . '/../../includes/dashboard_data.php'; ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -12,6 +14,11 @@
     <link rel="stylesheet" href="../css/style.css">
 
     <!-- JavaScript -->
+    <?php if (is_file(__DIR__ . '/../css/layout.css')): ?>
+        <link rel="stylesheet" href="../css/layout.css">
+    <?php endif; ?>
+
+    <script id="dashboardData" type="application/json"><?= json_encode($dashboard) ?></script>
     <script src="../js/script.js" defer></script>
 </head>
 
@@ -25,7 +32,7 @@
 
     <aside class="sidebar">
 
-        <a class="logo" href="index.html">
+        <a class="logo" href="index.php">
             ✦ Fit<span>Life</span>
         </a>
 
@@ -34,24 +41,24 @@
         <nav>
 
             <a class="nav-item active"
-               href="index.html"
+               href="index.php"
                aria-current="page">
                 ◫ &nbsp; Dashboard
             </a>
 
-            <a class="nav-item" href="welcome.html">
+            <a class="nav-item" href="welcome.php">
                 ◈ &nbsp; Workouts
             </a>
 
-            <a class="nav-item" href="schedule.html">
+            <a class="nav-item" href="schedule.php">
                 ▦ &nbsp; Schedule
             </a>
 
-            <a class="nav-item" href="nutrition.html">
+            <a class="nav-item" href="nutrition.php">
                 ♡ &nbsp; Nutrition
             </a>
 
-            <a class="nav-item" href="progress.html">
+            <a class="nav-item" href="progress.php">
                 ▥ &nbsp; Progress
             </a>
 
@@ -62,7 +69,7 @@
         <nav>
 
             <!-- PROFILE -->
-            <a class="nav-item" href="profile.html">
+            <a class="nav-item" href="profile.php">
                 ♙ &nbsp; Profile
             </a>
 
@@ -80,7 +87,7 @@
             <div class="avatar">FL</div>
 
             <div>
-                <strong>FitLife Member</strong>
+                <strong><?= e($_SESSION['full_name'] ?? 'FitLife Member') ?></strong>
                 <small>Personal account</small>
             </div>
 
@@ -200,7 +207,7 @@
 
                 <div class="value"
                      id="workoutsCount">
-                    12
+                    <?= $dashboard['monthWorkouts'] ?>
                 </div>
 
                 <small>This month</small>
@@ -223,7 +230,7 @@
 
                 <div class="value"
                      id="minutesCount">
-                    340 <sup>min</sup>
+                    <?= $dashboard['weekMinutes'] ?> <sup>min</sup>
                 </div>
 
                 <small>This week</small>
@@ -246,7 +253,7 @@
 
                 <div class="value"
                      id="goalCount">
-                    3 <sup>/ 5 days</sup>
+                    <?= $dashboard['weekWorkouts'] ?> <sup>/ <?= $dashboard['weeklyTarget'] ?> workouts</sup>
                 </div>
 
                 <small>
@@ -315,7 +322,7 @@
 
                     <div>
                         <strong id="goalPercent">
-                            60%
+                            <?= (int) round(100 * $dashboard['weekWorkouts'] / $dashboard['weeklyTarget']) ?>%
                         </strong>
 
                         <small>Completed</small>
@@ -324,13 +331,13 @@
                 </div>
 
                 <p class="center">
-                    Aim for 5 active days this week
+                    Aim for <?= $dashboard['weeklyTarget'] ?> workouts this week
                 </p>
 
                 <button class="secondary"
                         type="button"
                         id="goalBtn">
-                    Log an active day +
+                    View progress
                 </button>
 
             </section>
@@ -438,7 +445,7 @@
                     </div>
 
                     <a class="text-button"
-                       href="schedule.html">
+                       href="schedule.php">
                         + Add
                     </a>
 

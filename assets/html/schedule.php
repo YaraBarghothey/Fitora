@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FitLife | Schedule</title>
     <link rel="stylesheet" href="../css/schedule.css">
+    <link rel="stylesheet" href="../css/layout.css">
     <script src="../js/schedule.js" defer></script>
 </head>
 <body>
@@ -14,25 +15,25 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
-        <a href="index.html" class="logo">✦ Fit<span>Life</span></a>
+        <a href="index.php" class="logo">✦ Fit<span>Life</span></a>
 
         <p class="menu-label">MAIN MENU</p>
 
 
         <nav>
-            <a class="nav-item" href="index.html">◫ &nbsp; Dashboard</a>
-            <a class="nav-item" href="welcome.html">◈ &nbsp; Workouts</a>
+            <a class="nav-item" href="index.php">◫ &nbsp; Dashboard</a>
+            <a class="nav-item" href="welcome.php">◈ &nbsp; Workouts</a>
             <a class="nav-item active" href="schedule.html">▦ &nbsp; Schedule</a>
-            <a class="nav-item" href="nutrition.html">♡ &nbsp; Nutrition</a>
-            <a class="nav-item" href="progress.html">▥ &nbsp; Progress</a>
+            <a class="nav-item" href="nutrition.php">♡ &nbsp; Nutrition</a>
+            <a class="nav-item" href="progress.php">▥ &nbsp; Progress</a>
         </nav>
 
 
         <p class="menu-label account-label">ACCOUNT</p>
 
         <nav>
-            <a href="profile.html" class="nav-item">♙ &nbsp; Profile</a>
-            <a href="settings.html" class="nav-item">⚙ &nbsp; Settings</a>
+            <a href="profile.php" class="nav-item">♙ &nbsp; Profile</a>
+            <a href="settings.php" class="nav-item">⚙ &nbsp; Settings</a>
         </nav>
 
         <div class="sidebar-bottom">

@@ -25,30 +25,30 @@
     <!-- Sidebar -->
     <aside class="sidebar training-sidebar">
 
-        <a class="logo training-brand" href="index.html">
+        <a class="logo training-brand" href="index.php">
             ✦ Fit<span>Life</span>
         </a>
 
         <div class="small-label">MAIN MENU</div>
 
         <nav>
-            <a class="nav-item" href="index.html">
+            <a class="nav-item" href="index.php">
                 ◫ &nbsp; Dashboard
             </a>
 
-            <a class="nav-item active" href="workouts.html">
+            <a class="nav-item active" href="workouts.php">
                 ◈ &nbsp; Workouts
             </a>
 
-            <a class="nav-item" href="index.html">
+            <a class="nav-item" href="index.php">
                 ▦ &nbsp; Schedule
             </a>
 
-            <a class="nav-item" href="index.html">
+            <a class="nav-item" href="index.php">
                 ♡ &nbsp; Nutrition
             </a>
 
-            <a class="nav-item" href="index.html">
+            <a class="nav-item" href="index.php">
                 ▥ &nbsp; Progress
             </a>
         </nav>
@@ -56,11 +56,11 @@
         <div class="small-label second">ACCOUNT</div>
 
         <nav>
-            <a class="nav-item" href="index.html">
+            <a class="nav-item" href="index.php">
                 ♙ &nbsp; Profile
             </a>
 
-            <a class="nav-item" href="index.html">
+            <a class="nav-item" href="index.php">
                 ⚙ &nbsp; Settings
             </a>
         </nav>
@@ -195,7 +195,7 @@
 
         </section>
 
-        <a href="workouts.html" class="back-link">
+        <a href="workouts.php" class="back-link">
             ← Back to Workouts
         </a>
 

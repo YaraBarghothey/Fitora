@@ -7,6 +7,7 @@
     <title>FitLife | Nutrition</title>
 
     <link rel="stylesheet" href="../css/nutrition.css">
+    <link rel="stylesheet" href="../css/layout.css">
 
     <script src="../js/food-data.js" defer></script>
     <script src="../js/nutrition.js" defer></script>
@@ -16,23 +17,23 @@
 <div class="app">
 
     <aside class="sidebar">
-        <a href="index.html" class="logo">✦ Fit<span>Life</span></a>
+        <a href="index.php" class="logo">✦ Fit<span>Life</span></a>
 
         <p class="menu-label">MAIN MENU</p>
 
         <nav>
-            <a href="index.html" class="nav-item">◫ &nbsp; Dashboard</a>
-            <a href="workouts.html" class="nav-item">◈ &nbsp; Workouts</a>
-            <a href="schedule.html" class="nav-item">▦ &nbsp; Schedule</a>
+            <a href="index.php" class="nav-item">◫ &nbsp; Dashboard</a>
+            <a href="workouts.php" class="nav-item">◈ &nbsp; Workouts</a>
+            <a href="schedule.php" class="nav-item">▦ &nbsp; Schedule</a>
             <a href="nutrition.html" class="nav-item active">♡ &nbsp; Nutrition</a>
-            <a href="progress.html" class="nav-item">▥ &nbsp; Progress</a>
+            <a href="progress.php" class="nav-item">▥ &nbsp; Progress</a>
         </nav>
 
         <p class="menu-label account-label">ACCOUNT</p>
 
         <nav>
-            <a href="profile.html" class="nav-item">♙ &nbsp; Profile</a>
-            <a href="settings.html" class="nav-item">⚙ &nbsp; Settings</a>
+            <a href="profile.php" class="nav-item">♙ &nbsp; Profile</a>
+            <a href="settings.php" class="nav-item">⚙ &nbsp; Settings</a>
         </nav>
 
         <div class="sidebar-bottom">

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FitLife | My Profile</title>
     <link rel="stylesheet" href="../css/profile.css">
+    <link rel="stylesheet" href="../css/layout.css">
     <script src="../js/profile.js" defer></script>
 </head>
 <body>
@@ -14,15 +15,15 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
-        <a class="logo" href="index.html">✦ Fit<span>Life</span></a>
+        <a class="logo" href="index.php">✦ Fit<span>Life</span></a>
 
         <div class="small-label">MAIN MENU</div>
         <nav>
-            <a class="nav-item" href="index.html">◫ &nbsp; Dashboard</a>
-            <a class="nav-item" href="welcome.html">◈ &nbsp; Workouts</a>
-            <a class="nav-item" href="schedule.html">▦ &nbsp; Schedule</a>
-            <a class="nav-item" href="nutrition.html">♡ &nbsp; Nutrition</a>
-            <a class="nav-item" href="progress.html">▥ &nbsp; Progress</a>
+            <a class="nav-item" href="index.php">◫ &nbsp; Dashboard</a>
+            <a class="nav-item" href="welcome.php">◈ &nbsp; Workouts</a>
+            <a class="nav-item" href="schedule.php">▦ &nbsp; Schedule</a>
+            <a class="nav-item" href="nutrition.php">♡ &nbsp; Nutrition</a>
+            <a class="nav-item" href="progress.php">▥ &nbsp; Progress</a>
         </nav>
 
         <div class="small-label second">ACCOUNT</div>
@@ -30,7 +31,7 @@
             <a class="nav-item active" href="profile.html" aria-current="page">
                 ♙ &nbsp; Profile
             </a>
-            <a class="nav-item" href="settings.html">⚙ &nbsp; Settings</a>
+            <a class="nav-item" href="settings.php">⚙ &nbsp; Settings</a>
         </nav>
 
         <div class="sidebar-bottom">
@@ -67,7 +68,7 @@
             </div>
 
             <div class="banner-actions">
-                <a class="primary-btn" href="settings.html">
+                <a class="primary-btn" href="settings.php">
                     ⚙ Manage Account
                 </a>
                 <button class="outline-btn" id="changeAvatarBtn" type="button">
@@ -209,7 +210,7 @@
                     <div><span>S</span><b>·</b></div>
                 </div>
 
-                <a class="card-action" href="progress.html">
+                <a class="card-action" href="progress.php">
                     View Progress →
                 </a>
             </section>

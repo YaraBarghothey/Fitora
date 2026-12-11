@@ -241,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // A real PHP session must be destroyed on the server.
 
         closeModal();
-        window.location.href = "index.html";
+        window.location.href = "index.php";
     });
 
 });

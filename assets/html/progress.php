@@ -6,25 +6,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FitLife | Progress</title>
     <link rel="stylesheet" href="../css/progress.css">
+    <link rel="stylesheet" href="../css/layout.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
     <script src="../js/progress.js" defer></script>
 </head>
 <body>
 <div class="app">
     <aside class="sidebar">
-        <a class="logo" href="index.html">✦ Fit<span>Life</span></a>
+        <a class="logo" href="index.php">✦ Fit<span>Life</span></a>
         <p class="menu-label">MAIN MENU</p>
         <nav>
-            <a class="nav-item" href="index.html">◫ &nbsp; Dashboard</a>
-            <a class="nav-item" href="workouts.html">◈ &nbsp; Workouts</a>
-            <a class="nav-item" href="schedule.html">▦ &nbsp; Schedule</a>
-            <a class="nav-item" href="nutrition.html">♡ &nbsp; Nutrition</a>
-            <a class="nav-item active" href="progress.html">▥ &nbsp; Progress</a>
+            <a class="nav-item" href="index.php">◫ &nbsp; Dashboard</a>
+            <a class="nav-item" href="workouts.php">◈ &nbsp; Workouts</a>
+            <a class="nav-item" href="schedule.php">▦ &nbsp; Schedule</a>
+            <a class="nav-item" href="nutrition.php">♡ &nbsp; Nutrition</a>
+            <a class="nav-item active" href="progress.php">▥ &nbsp; Progress</a>
         </nav>
         <p class="menu-label account-label">ACCOUNT</p>
         <nav>
-            <a class="nav-item" href="profile.html">♙ &nbsp; Profile</a>
-            <a class="nav-item" href="settings.html">⚙ &nbsp; Settings</a>
+            <a class="nav-item" href="profile.php">♙ &nbsp; Profile</a>
+            <a class="nav-item" href="settings.php">⚙ &nbsp; Settings</a>
         </nav>
         <div class="sidebar-bottom">
             <div class="avatar">FL</div>
@@ -54,7 +55,7 @@
                 <span class="pill">✦ PROGRESS TRACKER</span>
                 <h2>Small Steps.<br><span>Big Progress.</span></h2>
                 <p>Stay consistent, explore your activities, and celebrate milestones.</p>
-                <a href="schedule.html" class="hero-link">View My Schedule →</a>
+                <a href="schedule.php" class="hero-link">View My Schedule →</a>
             </div>
             <div class="hero-symbol">↗</div>
         </section>
@@ -119,7 +120,7 @@
         </section>
 
         <section class="panel">
-            <div class="section-heading"><div><h2>Nutrition Progress</h2><p>Meal logging and food variety</p></div><a class="text-link" href="nutrition.html">Open Nutrition →</a></div>
+            <div class="section-heading"><div><h2>Nutrition Progress</h2><p>Meal logging and food variety</p></div><a class="text-link" href="nutrition.php">Open Nutrition →</a></div>
             <div class="nutrition-stats">
                 <div><small>Days With Meals</small><strong id="mealDaysStat">0</strong></div>
                 <div><small>Meals Logged</small><strong id="mealsStat">0</strong></div>

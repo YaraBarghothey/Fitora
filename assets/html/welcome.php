@@ -9,6 +9,7 @@
     <title>FitLife | Let's Get Started</title>
 
     <link rel="stylesheet" href="../css/welcome.css">
+    <link rel="stylesheet" href="../css/layout.css">
     <script src="../js/welcome.js" defer></script>
 </head>
 
@@ -19,14 +20,14 @@
     <!-- SIDEBAR -->
     <aside class="sidebar">
 
-        <a class="logo" href="index.html">
+        <a class="logo" href="index.php">
             ✦ Fit<span>Life</span>
         </a>
 
         <div class="small-label">MAIN MENU</div>
 
         <nav>
-            <a class="nav-item" href="index.html">
+            <a class="nav-item" href="index.php">
                 ◫ &nbsp; Dashboard
             </a>
 
@@ -36,15 +37,15 @@
                 ◈ &nbsp; Workouts
             </a>
 
-            <a class="nav-item" href="schedule.html">
+            <a class="nav-item" href="schedule.php">
                 ▦ &nbsp; Schedule
             </a>
 
-            <a class="nav-item" href="nutrition.html">
+            <a class="nav-item" href="nutrition.php">
                 ♡ &nbsp; Nutrition
             </a>
 
-            <a class="nav-item" href="progress.html">
+            <a class="nav-item" href="progress.php">
                 ▥ &nbsp; Progress
             </a>
         </nav>

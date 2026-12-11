@@ -13,7 +13,7 @@ const workoutId = params.get("id");
 const workout = workouts.find(item => item.id === workoutId);
 
 if (!workout) {
-    window.location.replace("workouts.html");
+    window.location.replace("workouts.php");
     throw new Error("Workout not found.");
 }
 

@@ -61,6 +61,6 @@ finishButton.addEventListener("click", () => {
     localStorage.setItem("fitlifeGender", selectedGender);
     localStorage.setItem("fitlifeSetupComplete", "true");
 
-    window.location.href = "workouts.html";
+    window.location.href = "workouts.php";
 
 });

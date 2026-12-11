@@ -1,0 +1,159 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+html {
+    scrollbar-gutter: stable;
+}
+
+body {
+    font-family: 'DM Sans', Arial, sans-serif;
+    font-size: 16px;
+}
+
+body h1,
+body h2,
+body h3,
+.app > .sidebar .logo {
+    font-family: 'Outfit', Arial, sans-serif;
+}
+
+.app > .sidebar {
+    box-sizing: border-box;
+    flex: 0 0 238px;
+    width: 238px;
+    min-width: 0;
+    height: 100vh;
+    min-height: 0;
+    position: sticky;
+    top: 0;
+    padding: 31px 17px;
+    background: #13101f;
+    border-right: 1px solid #302945;
+    overflow-y: auto;
+}
+
+.app > .sidebar .logo {
+    font-size: 28px;
+    margin: 0 15px 52px;
+}
+
+.app > .sidebar .nav-item {
+    font-family: 'DM Sans', Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 14px 17px;
+}
+
+.app > main {
+    box-sizing: border-box;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 38px 43px 24px;
+}
+
+.app > main header h1,
+body > .page-header h1 {
+    font-size: 30px;
+    line-height: 1.2;
+}
+
+body > .page-header,
+body > .workouts-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1500px;
+    margin-inline: auto;
+    padding-inline: 43px;
+}
+
+@media (max-width: 760px) {
+    body .app {
+        display: block;
+    }
+
+    .app > .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        padding: 14px;
+        border-right: 0;
+    }
+
+    .app > .sidebar .logo {
+        margin: 0 0 12px;
+        font-size: 24px;
+    }
+
+    .app > .sidebar nav {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 6px;
+        overflow-x: auto;
+    }
+
+    .app > .sidebar .nav-item {
+        flex: 0 0 auto;
+        width: auto;
+        padding: 10px 12px;
+        white-space: nowrap;
+    }
+
+    .app > main {
+        padding: 22px 14px;
+    }
+
+    body > .page-header,
+    body > .workouts-container {
+        padding-inline: 14px;
+    }
+
+    .app > main header h1,
+    body > .page-header h1 {
+        font-size: 26px;
+    }
+}
+
+@media (max-width: 1050px) {
+    .app > .main-content .profile-grid,
+    .app > .main-content .settings-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.app > main {
+    margin: 0 auto;
+    padding: 38px 43px 24px;
+}
+
+.app > main > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 0 0 28px;
+}
+
+.app > main > header h1 {
+    font-family: 'Outfit', Arial, sans-serif;
+    font-size: 30px;
+    line-height: 1.2;
+    margin: 8px 0;
+}
+
+.app > .sidebar .nav-item.active,
+.app > .sidebar .nav-item[aria-current="page"] {
+    background: #30234c;
+    color: #d9c5ff;
+    border-left: 3px solid #a679ff;
+}
+
+@media (max-width: 760px) {
+    .app > main {
+        padding: 22px 14px;
+    }
+
+    .app > main > header h1 {
+        font-size: 26px;
+    }
+}

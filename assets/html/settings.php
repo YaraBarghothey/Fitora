@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FitLife | Settings</title>
     <link rel="stylesheet" href="../css/settings.css">
+    <link rel="stylesheet" href="../css/layout.css">
     <script src="../js/settings.js" defer></script>
 </head>
 <body>
@@ -14,20 +15,20 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
-        <a class="logo" href="index.html">✦ Fit<span>Life</span></a>
+        <a class="logo" href="index.php">✦ Fit<span>Life</span></a>
 
         <div class="small-label">MAIN MENU</div>
         <nav>
-            <a class="nav-item" href="index.html">◫ &nbsp; Dashboard</a>
-            <a class="nav-item" href="welcome.html">◈ &nbsp; Workouts</a>
-            <a class="nav-item" href="schedule.html">▦ &nbsp; Schedule</a>
-            <a class="nav-item" href="nutrition.html">♡ &nbsp; Nutrition</a>
-            <a class="nav-item" href="progress.html">▥ &nbsp; Progress</a>
+            <a class="nav-item" href="index.php">◫ &nbsp; Dashboard</a>
+            <a class="nav-item" href="welcome.php">◈ &nbsp; Workouts</a>
+            <a class="nav-item" href="schedule.php">▦ &nbsp; Schedule</a>
+            <a class="nav-item" href="nutrition.php">♡ &nbsp; Nutrition</a>
+            <a class="nav-item" href="progress.php">▥ &nbsp; Progress</a>
         </nav>
 
         <div class="small-label second">ACCOUNT</div>
         <nav>
-            <a class="nav-item" href="profile.html">♙ &nbsp; Profile</a>
+            <a class="nav-item" href="profile.php">♙ &nbsp; Profile</a>
             <a class="nav-item active" href="settings.html" aria-current="page">
                 ⚙ &nbsp; Settings
             </a>
@@ -177,7 +178,7 @@
                         <strong>My Profile</strong>
                         <small>View and edit your personal information</small>
                     </div>
-                    <a class="arrow-btn" href="profile.html"
+                    <a class="arrow-btn" href="profile.php"
                        aria-label="Go to profile">→</a>
                 </div>
 

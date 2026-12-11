@@ -1,4 +1,3 @@
-
 "use strict";
 
 // =====================================
@@ -11,16 +10,15 @@ const $ = id => document.getElementById(id);
 // INITIAL DASHBOARD DATA
 // =====================================
 
-let workouts = 12;
-let minutes = 340;
-let activeDays = 3;
+const dashboard = JSON.parse($("dashboardData").textContent);
 
 let seconds = 0;
 let ticker = null;
 let toastTimeout = null;
 
 // Activity chart data
-const values = [35, 60, 42, 80, 55, 95, 65];
+const chartMax = Math.max(1, ...dashboard.dailyMinutes);
+const values = dashboard.dailyMinutes.map(minutes => minutes / chartMax * 100);
 
 const labels = [
     "Mon",
@@ -50,7 +48,7 @@ $("today").textContent = new Date().toLocaleDateString(
 // =====================================
 
 $("activityChart").innerHTML = values.map((value, index) => `
-    <div class="bar-col">
+    <div class="bar-col" title="${dashboard.dailyMinutes[index]} min">
         <div class="bar-track">
             <div class="bar-fill" style="height:${value}%"></div>
         </div>
@@ -82,17 +80,12 @@ function toast(message) {
 // =====================================
 
 function updateGoals() {
+    const percent = Math.round(dashboard.weekWorkouts / dashboard.weeklyTarget * 100);
+    const fill = Math.min(percent, 100);
 
-    const percent = Math.round(activeDays / 5 * 100);
-
-    $("goalCount").innerHTML =
-        `${activeDays} <sup>/ 5 days</sup>`;
-
-    $("goalBar").style.width = percent + "%";
-
+    $("goalBar").style.width = fill + "%";
     $("goalRing").style.background =
-        `conic-gradient(#b07cf5 ${percent}%, #352b4d 0)`;
-
+        `conic-gradient(#b07cf5 ${fill}%, #352b4d 0)`;
     $("goalPercent").textContent = percent + "%";
 }
 
@@ -102,10 +95,10 @@ function updateGoals() {
 
 // Pages that have their own HTML files
 const pageLinks = {
-    Workouts: "welcome.html",
-    Schedule: "schedule.html",
-    Nutrition: "nutrition.html",
-    Progress: "progress.html"
+    Workouts: "welcome.php",
+    Schedule: "schedule.php",
+    Nutrition: "nutrition.php",
+    Progress: "progress.php"
 };
 
 document.querySelectorAll("[data-page]").forEach(button => {
@@ -185,7 +178,7 @@ document.querySelectorAll("[data-workout]").forEach(button => {
 
 $("allBtn").onclick = () => {
 
-    window.location.href = "welcome.html";
+    window.location.href = "welcome.php";
 
 };
 
@@ -200,25 +193,11 @@ $("notifyBtn").onclick = () => {
 };
 
 // =====================================
-// LOG ACTIVE DAY
+// VIEW WEEKLY PROGRESS
 // =====================================
 
 $("goalBtn").onclick = () => {
-
-    if (activeDays < 5) {
-
-        activeDays++;
-
-        updateGoals();
-
-        toast("Active day logged!");
-
-    } else {
-
-        toast("Weekly goal reached!");
-
-    }
-
+    window.location.href = "progress.php";
 };
 
 // =====================================
@@ -227,7 +206,7 @@ $("goalBtn").onclick = () => {
 
 $("addBtn").onclick = () => {
 
-    window.location.href = "schedule.html";
+    window.location.href = "schedule.php";
 
 };
 
@@ -291,28 +270,11 @@ $("timerBtn").onclick = () => {
 // =====================================
 
 $("completeBtn").onclick = () => {
-
     stopTimer();
-
-    workouts++;
-
-    minutes += Math.max(
-        1,
-        Math.ceil(seconds / 60)
-    );
-
-    $("workoutsCount").textContent = workouts;
-
-    $("minutesCount").innerHTML =
-        `${minutes} <sup>min</sup>`;
-
     seconds = 0;
-
     drawTimer();
-
     $("workoutDialog").close();
-
-    toast("Great job! Workout logged.");
+    toast("Timer finished.");
 };
 
 // =====================================
