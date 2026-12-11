@@ -6,13 +6,19 @@
 // =============================
 
 const $ = id => document.getElementById(id);
+const scheduleDateFormatter = new Intl.DateTimeFormat("en", {
+    timeZone: document.querySelector('meta[name="schedule-time-zone"]').content,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+});
 
-const STORAGE_KEY = "fitlife_schedule_v1";
-
-let workouts = loadWorkouts();
+let workouts = [];
+let scheduleReady = false;
+let saving = false;
 let editingId = null;
 let suggestedPlan = [];
-let weekStart = getMonday(new Date());
+let weekStart = getMonday(scheduleToday());
 let variation = 0;
 let toastTimer;
 let workoutToDelete = null;
@@ -38,6 +44,18 @@ function parseDate(value) {
     return new Date(value + "T12:00:00");
 }
 
+function scheduleToday() {
+    const parts = {};
+    for (const { type, value } of scheduleDateFormatter.formatToParts(new Date())) {
+        parts[type] = value;
+    }
+    return parseDate(parts.year + "-" + parts.month + "-" + parts.day);
+}
+
+function firstScheduleDate() {
+    return dateKey(addDays(scheduleToday(), 1));
+}
+
 function addDays(date, count) {
     const result = new Date(date);
     result.setDate(result.getDate() + count);
@@ -57,36 +75,59 @@ function formatDate(value) {
     });
 }
 
-function createId() {
-    if (window.crypto && crypto.randomUUID) {
-        return crypto.randomUUID();
+async function scheduleRequest(change) {
+    const options = { cache: "no-store", headers: { Accept: "application/json" } };
+    let url = "schedule.php?schedule_data=1";
+    if (change) {
+        url = "schedule.php";
+        options.method = "POST";
+        options.headers["Content-Type"] = "application/json";
+        options.headers["X-CSRF-Token"] = document.querySelector('meta[name="schedule-csrf"]').content;
+        options.body = JSON.stringify(change);
     }
 
-    return Date.now() + "-" + Math.random();
+    const response = await fetch(url, options);
+    if (response.redirected) {
+        window.location.assign(response.url);
+        throw new Error("Sign in again to continue.");
+    }
+
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.error || "The schedule could not be saved.");
+    }
+    return data.workouts;
 }
 
-// =============================
-// LOCAL STORAGE
-// =============================
-
-function loadWorkouts() {
+async function loadSchedule() {
     try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        const data = JSON.parse(saved || "[]");
-
-        return Array.isArray(data) ? data : [];
-    } catch {
-        return [];
+        workouts = await scheduleRequest();
+        scheduleReady = true;
+        renderAll();
+    } catch (error) {
+        showToast("Could not load your schedule. Reload the page to try again.");
     }
 }
 
-function saveWorkouts() {
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(workouts)
-    );
+async function saveSchedule(change, button) {
+    if (saving) return false;
+    if (!scheduleReady) {
+        showToast("Reload the page if your schedule does not finish loading.");
+        return false;
+    }
 
-    renderAll();
+    saving = true;
+    button.disabled = true;
+    try {
+        workouts = await scheduleRequest(change);
+        return true;
+    } catch (error) {
+        showToast(error instanceof SyntaxError ? "The schedule is temporarily unavailable." : error.message);
+        return false;
+    } finally {
+        saving = false;
+        button.disabled = false;
+    }
 }
 
 // =============================
@@ -125,6 +166,8 @@ function openPanel(panelId) {
 }
 
 $("manualModeBtn").addEventListener("click", () => {
+    if (saving) return;
+
     resetManualForm();
 
     selectedDate = $("workoutDate").value;
@@ -156,9 +199,12 @@ $("cancelManual").addEventListener("click", () => {
 function resetManualForm() {
     editingId = null;
 
+    $("workoutForm").querySelectorAll("[data-existing-option]").forEach(option => option.remove());
     $("workoutForm").reset();
 
-    $("workoutDate").value = dateKey(new Date());
+    const firstDate = firstScheduleDate();
+    $("workoutDate").min = firstDate;
+    $("workoutDate").value = firstDate;
     $("workoutTime").value = "17:00";
     $("workoutDuration").value = "30";
 
@@ -179,6 +225,12 @@ $("workoutDate").addEventListener("change", () => {
 });
 
 function openWorkoutForDate(value) {
+    if (saving) return;
+    if (value < firstScheduleDate()) {
+        showToast("Choose a workout date from tomorrow onward.");
+        return;
+    }
+
     resetManualForm();
 
     selectedDate = value;
@@ -190,68 +242,35 @@ function openWorkoutForDate(value) {
     openPanel("manualPanel");
 }
 
-function hasConflict(item, excludedId = null) {
-    return workouts.some(workout => {
-        return (
-            workout.id !== excludedId &&
-            workout.date === item.date &&
-            workout.time === item.time
-        );
-    });
-}
-
-$("workoutForm").addEventListener("submit", event => {
+$("workoutForm").addEventListener("submit", async event => {
     event.preventDefault();
 
-    const existing = workouts.find(w => w.id === editingId);
-
     const workout = {
-        id: editingId || createId(),
         type: $("workoutType").value,
         date: $("workoutDate").value,
         time: $("workoutTime").value,
-        duration: Number($("workoutDuration").value),
-        completed: existing ? existing.completed : false
+        duration: Number($("workoutDuration").value)
     };
 
-    if (
-        !workout.type ||
-        !workout.date ||
-        !workout.time ||
-        !workout.duration
-    ) {
-        showToast("Please complete all required fields.");
-        return;
-    }
-
-    if (hasConflict(workout, editingId)) {
-        showToast("Another workout is scheduled at this time.");
+    if (workout.date < firstScheduleDate()) {
+        $("workoutDate").min = firstScheduleDate();
+        showToast("Choose a workout date from tomorrow onward.");
         return;
     }
 
     const isEditing = editingId !== null;
+    const change = isEditing
+        ? { action: "edit", id: editingId, workout }
+        : { action: "add", workouts: [workout] };
 
-    if (isEditing) {
-        workouts = workouts.map(w =>
-            w.id === editingId ? workout : w
-        );
-    } else {
-        workouts.push(workout);
-    }
+    if (!await saveSchedule(change, $("saveWorkoutBtn"))) return;
 
     selectedDate = workout.date;
     weekStart = getMonday(parseDate(workout.date));
-
-    saveWorkouts();
+    renderAll();
     resetManualForm();
-
     $("manualPanel").classList.add("hidden");
-
-    showToast(
-        isEditing
-            ? "Workout updated successfully!"
-            : "Workout added successfully!"
-    );
+    showToast(isEditing ? "Workout updated successfully!" : "Workout added successfully!");
 });
 
 // =============================
@@ -292,6 +311,8 @@ const workoutTemplates = {
     ]
 };
 
+const generatedWorkoutTimes = ["08:00", "10:30", "13:00", "16:00", "18:30", "20:00"];
+
 const dayPatterns = {
     2: [0, 3],
     3: [0, 2, 4],
@@ -318,9 +339,10 @@ function generatePlan() {
     const pattern = dayPatterns[count];
     const template = workoutTemplates[goal];
 
-    const start = getMonday(new Date());
+    const start = parseDate(firstScheduleDate());
 
     const offset = variation % template.length;
+    const timeOffset = variation % generatedWorkoutTimes.length;
     variation++;
 
     suggestedPlan = pattern.map((dayIndex, index) => {
@@ -333,10 +355,9 @@ function generatePlan() {
         }
 
         return {
-            id: createId(),
             type: template[(index + offset) % template.length],
             date: dateKey(workoutDate),
-            time: "17:00",
+            time: generatedWorkoutTimes[(timeOffset + index) % generatedWorkoutTimes.length],
             duration: selectedDuration,
             completed: false
         };
@@ -376,6 +397,7 @@ function renderPreview() {
 
         const dateInput = document.createElement("input");
         dateInput.type = "date";
+        dateInput.min = firstScheduleDate();
         dateInput.value = workout.date;
         dateInput.setAttribute("aria-label", "Workout date");
 
@@ -406,52 +428,48 @@ function renderPreview() {
 // SAVE GENERATED PLAN
 // =============================
 
-$("saveGeneratedBtn").addEventListener("click", () => {
-    if (!suggestedPlan.length) {
+$("saveGeneratedBtn").addEventListener("click", async () => {
+    const plan = suggestedPlan;
+    if (!plan.length) return;
+
+    const firstDate = firstScheduleDate();
+    if (plan.some(workout => !workout.date || workout.date < firstDate)) {
+        $("previewWorkouts").querySelectorAll('input[type="date"]').forEach(input => {
+            input.min = firstDate;
+        });
+        showToast("Choose a workout date from tomorrow onward.");
         return;
     }
 
-    const newSlots = new Set();
+    if (!await saveSchedule({ action: "add", workouts: plan }, $("saveGeneratedBtn"))) return;
 
-    for (const workout of suggestedPlan) {
-        if (!workout.date || !workout.time) {
-            showToast("Choose a valid date and time.");
-            return;
-        }
+    selectedDate = plan[0].date;
+    weekStart = getMonday(parseDate(selectedDate));
+    renderAll();
 
-        const slot = workout.date + " " + workout.time;
-
-        if (newSlots.has(slot) || hasConflict(workout)) {
-            showToast("Some workouts have conflicting times.");
-            return;
-        }
-
-        newSlots.add(slot);
+    if (suggestedPlan === plan) {
+        suggestedPlan = [];
+        $("generatedPreview").classList.add("hidden");
+        $("generatorPanel").classList.add("hidden");
     }
 
-    workouts.push(...suggestedPlan);
-
-    selectedDate = suggestedPlan[0].date;
-    weekStart = getMonday(parseDate(selectedDate));
-
-    saveWorkouts();
-
-    suggestedPlan = [];
-
-    $("generatedPreview").classList.add("hidden");
-    $("generatorPanel").classList.add("hidden");
-
     showToast("Your schedule has been added!");
-
-    $("calendarGrid").scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
+    $("calendarGrid").scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
 // =============================
 // CREATE WORKOUT ROW
 // =============================
+
+function selectWorkoutValue(select, value, label = value) {
+    const optionValue = String(value);
+    if (![...select.options].some(option => option.value === optionValue)) {
+        const option = new Option(label, optionValue);
+        option.dataset.existingOption = "";
+        select.add(option);
+    }
+    select.value = optionValue;
+}
 
 function createWorkoutRow(workout, preview = false) {
     const row = document.createElement("div");
@@ -500,11 +518,12 @@ function createWorkoutRow(workout, preview = false) {
         ? "Undo"
         : "Complete";
 
-    completeBtn.addEventListener("click", () => {
-        workout.completed = !workout.completed;
+    completeBtn.addEventListener("click", async () => {
+        const completed = !workout.completed;
+        if (!await saveSchedule({ action: "complete", id: workout.id, completed }, completeBtn)) return;
 
-        saveWorkouts();
-        showToast("Workout status updated!");
+        renderAll();
+        showToast(completed ? "Workout completed!" : "Workout marked as incomplete.");
     });
 
     // EDIT
@@ -513,12 +532,15 @@ function createWorkoutRow(workout, preview = false) {
     editBtn.textContent = "Edit";
 
     editBtn.addEventListener("click", () => {
+        if (saving) return;
+
         editingId = workout.id;
 
-        $("workoutType").value = workout.type;
+        selectWorkoutValue($("workoutType"), workout.type);
+        $("workoutDate").min = firstScheduleDate();
         $("workoutDate").value = workout.date;
         $("workoutTime").value = workout.time;
-        $("workoutDuration").value = workout.duration;
+        selectWorkoutValue($("workoutDuration"), workout.duration, workout.duration + " Minutes");
 
         $("manualTitle").textContent = "Edit Workout";
         $("saveWorkoutBtn").textContent = "Save Changes";
@@ -595,6 +617,7 @@ function renderCalendar() {
         " - " +
         formatDate(dateKey(end));
 
+    const firstDate = firstScheduleDate();
     for (let i = 0; i < 7; i++) {
         const date = addDays(weekStart, i);
         const key = dateKey(date);
@@ -606,23 +629,19 @@ function renderCalendar() {
             day.classList.add("selected-day");
         }
 
-        day.setAttribute("role", "button");
-        day.setAttribute("tabindex", "0");
-        day.setAttribute(
-            "aria-label",
-            "Add workout on " + formatDate(key)
-        );
+        if (key >= firstDate) {
+            day.setAttribute("role", "button");
+            day.tabIndex = 0;
+            day.setAttribute("aria-label", "Add workout on " + formatDate(key));
 
-        day.addEventListener("click", () => {
-            openWorkoutForDate(key);
-        });
-
-        day.addEventListener("keydown", event => {
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                openWorkoutForDate(key);
-            }
-        });
+            day.addEventListener("click", () => openWorkoutForDate(key));
+            day.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openWorkoutForDate(key);
+                }
+            });
+        }
 
         const dayName = document.createElement("div");
         dayName.className = "day-name";
@@ -671,7 +690,7 @@ $("nextWeek").addEventListener("click", () => {
 });
 
 $("currentWeek").addEventListener("click", () => {
-    weekStart = getMonday(new Date());
+    weekStart = getMonday(scheduleToday());
     selectedDate = "";
     renderCalendar();
 });
@@ -738,18 +757,12 @@ cancelDeleteBtn.addEventListener("click", () => {
 });
 
 // CONFIRM DELETE
-confirmDeleteBtn.addEventListener("click", () => {
-    if (workoutToDelete === null) {
-        return;
-    }
+confirmDeleteBtn.addEventListener("click", async () => {
+    const id = workoutToDelete;
+    if (id === null || !await saveSchedule({ action: "delete", id }, confirmDeleteBtn)) return;
 
-    workouts = workouts.filter(
-        workout => workout.id !== workoutToDelete
-    );
-
-    closeDeleteModal();
-    saveWorkouts();
-
+    if (workoutToDelete === id) closeDeleteModal();
+    renderAll();
     showToast("Workout deleted successfully!");
 });
 
@@ -775,7 +788,7 @@ document.addEventListener("keydown", event => {
 // =============================
 
 $("todayDate").textContent =
-    new Date().toLocaleDateString("en-US", {
+    scheduleToday().toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
         year: "numeric"
@@ -783,6 +796,7 @@ $("todayDate").textContent =
 
 resetManualForm();
 renderAll();
+loadSchedule();
 
 // AUTO UPDATE UPCOMING WORKOUTS
 setInterval(() => {

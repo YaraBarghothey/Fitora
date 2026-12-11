@@ -157,3 +157,49 @@ body > .workouts-container {
         font-size: 26px;
     }
 }
+.sidebar-account {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-top: auto;
+    padding-top: 24px;
+    border-top: 1px solid #302945;
+}
+
+.sidebar-account-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: #6947a5;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.sidebar-account-info {
+    min-width: 0;
+}
+
+.sidebar-account-info strong {
+    display: block;
+    text-align: left;
+    overflow-wrap: anywhere;
+    color: #f5f2ff;
+    font-size: 14px;
+}
+
+.sidebar-account-info small {
+    display: block;
+    margin-top: 3px;
+    color: #9a93b2;
+    font-size: 12px;
+}
+
+@media (max-width: 800px) {
+    .sidebar-account {
+        margin-top: 14px;
+        padding-top: 12px;
+    }
+}

@@ -3,9 +3,6 @@
 
 const $ = id => document.getElementById(id);
 
-const SCHEDULE_KEY = "fitlife_schedule_v1";
-const NUTRITION_KEY = "fitlife_nutrition_v1";
-const GOAL_KEY = "fitlife_progress_goal_v1";
 
 const TYPES = [
     "Strength Training",
@@ -26,6 +23,13 @@ const COLORS = [
 let workouts = [];
 let meals = [];
 let weeklyGoal = 3;
+let achievements = [];
+let scheduledTotal = 0;
+let scheduledCompleted = 0;
+let progressToday = new Date();
+let weekStart = "";
+let loading = false;
+let saving = false;
 let calendarDate = new Date();
 let selectedDay = null;
 let charts = {};
@@ -67,45 +71,61 @@ function mondayOf(date) {
     return d;
 }
 
-function readArray(key) {
+async function progressRequest(change) {
+    const options = { cache: "no-store", headers: { Accept: "application/json" } };
+    let url = "progress.php?progress_data=1";
+    if (change) {
+        url = "progress.php";
+        options.method = "POST";
+        options.headers["Content-Type"] = "application/json";
+        options.headers["X-CSRF-Token"] = document.querySelector('meta[name="progress-csrf"]').content;
+        options.body = JSON.stringify(change);
+    }
+
+    const response = await fetch(url, options);
+    if (response.redirected) {
+        window.location.assign(response.url);
+        throw new Error("Sign in again to continue.");
+    }
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.error || "Could not load progress.");
+    }
+    return data;
+}
+
+async function loadData(announce = false) {
+    if (loading || saving) return;
+    loading = true;
+    $("refreshBtn").disabled = true;
+
     try {
-        const data = JSON.parse(localStorage.getItem(key) || "[]");
-        return Array.isArray(data) ? data : [];
+        const data = await progressRequest();
+        workouts = data.workouts;
+        meals = data.meals;
+        achievements = data.achievements;
+        scheduledTotal = data.scheduledTotal;
+        scheduledCompleted = data.scheduledCompleted;
+        weeklyGoal = data.weeklyGoal;
+        progressToday = parseDate(data.today);
+        if (!weekStart) calendarDate = progressToday;
+        weekStart = data.weekStart;
+
+        $("weeklyGoal").value = weeklyGoal;
+        renderAll();
+        $("progressStatus").textContent = "";
+        if (announce) showToast("Progress updated.");
     } catch {
-        return [];
+        $("progressStatus").textContent = "Could not load progress. Use Refresh to try again.";
+        showToast("Could not load progress.");
+    } finally {
+        loading = false;
+        $("refreshBtn").disabled = false;
     }
 }
 
-function loadData() {
-    workouts = readArray(SCHEDULE_KEY)
-        .filter(w => w && parseDate(w.date))
-        .map(w => ({
-            id: String(w.id ?? ""),
-            type: String(w.type || "Workout"),
-            date: w.date,
-            time: String(w.time || ""),
-            duration: Number(w.duration) || 0,
-            completed: w.completed === true
-        }));
-
-    meals = readArray(NUTRITION_KEY)
-        .filter(m => m && parseDate(m.date))
-        .map(m => ({
-            date: m.date,
-            meal: String(m.meal || ""),
-            foodId: String(m.foodId || "")
-        }));
-
-    const saved = Number(localStorage.getItem(GOAL_KEY));
-    weeklyGoal = Number.isInteger(saved) && saved >= 1 && saved <= 14
-        ? saved
-        : 3;
-
-    $("weeklyGoal").value = weeklyGoal;
-}
-
 function completedWorkouts() {
-    return workouts.filter(w => w.completed);
+    return workouts.filter(w => w.logged);
 }
 
 function showToast(message) {
@@ -120,7 +140,7 @@ function showToast(message) {
 }
 
 function countBy(items, keyFn) {
-    const result = {};
+    const result = Object.create(null);
 
     items.forEach(item => {
         const key = keyFn(item);
@@ -168,7 +188,7 @@ function streakStats() {
     });
 
     let current = 0;
-    let cursor = new Date();
+    let cursor = progressToday;
 
     // A streak remains current if the last activity
     // was today or yesterday.
@@ -197,9 +217,9 @@ function renderStats() {
     $("minutesStat").textContent = Math.round(minutes);
     $("activeStat").textContent = getActiveDates().length;
     $("streakStat").textContent = streak.current;
-    $("scheduledStat").textContent = workouts.length;
-    $("rateStat").textContent = workouts.length
-        ? Math.round(done.length / workouts.length * 100) + "%"
+    $("scheduledStat").textContent = scheduledTotal;
+    $("rateStat").textContent = scheduledTotal
+        ? Math.round(scheduledCompleted / scheduledTotal * 100) + "%"
         : "0%";
     $("longestStat").textContent = streak.longest;
     $("favoriteStat").textContent = favoriteType(done);
@@ -263,7 +283,7 @@ function drawChart(id, config) {
 
 function periodBuckets() {
     const period = $("periodSelect").value;
-    const today = new Date();
+    const today = progressToday;
 
     if (period === "week") {
         const start = mondayOf(today);
@@ -500,7 +520,7 @@ function renderSelectedDay() {
     done.forEach(w => {
         const p = document.createElement("p");
         p.textContent =
-            `${w.type} · ${w.duration} min` +
+            `${w.name} · ${w.duration} min` +
             (w.time ? ` · ${w.time}` : "");
         box.append(p);
     });
@@ -509,7 +529,7 @@ function renderSelectedDay() {
 // WEEKLY GOALS
 
 function renderGoal() {
-    const start = mondayOf(new Date());
+    const start = mondayOf(progressToday);
     const end = addDays(start, 6);
 
     const count = completedWorkouts().filter(w =>
@@ -527,55 +547,12 @@ function renderGoal() {
 
     $("goalMessage").textContent = count >= weeklyGoal
         ? "Weekly goal achieved! Great consistency."
-        : "Your goal tracks completed workouts from Schedule.";
+        : "Your goal tracks completed workouts logged this week.";
 }
 
 // ACHIEVEMENTS
 
 function renderAchievements() {
-    const done = completedWorkouts();
-    const streak = streakStats();
-    const types = new Set(done.map(w => w.type));
-
-    const achievements = [
-        {
-            icon: "✦",
-            title: "First Workout",
-            detail: "Complete your first workout",
-            unlocked: done.length >= 1
-        },
-        {
-            icon: "★",
-            title: "5 Workouts",
-            detail: "Complete five workouts",
-            unlocked: done.length >= 5
-        },
-        {
-            icon: "🏆",
-            title: "10 Workouts",
-            detail: "Complete ten workouts",
-            unlocked: done.length >= 10
-        },
-        {
-            icon: "◆",
-            title: "Workout Explorer",
-            detail: "Try all four workout types",
-            unlocked: TYPES.every(t => types.has(t))
-        },
-        {
-            icon: "✧",
-            title: "3-Day Streak",
-            detail: "Be active three days in a row",
-            unlocked: streak.longest >= 3
-        },
-        {
-            icon: "♡",
-            title: "Meal Logger",
-            detail: "Log your first food",
-            unlocked: meals.length >= 1
-        }
-    ];
-
     const box = $("achievements");
     box.innerHTML = "";
 
@@ -587,7 +564,7 @@ function renderAchievements() {
 
         const symbol = document.createElement("div");
         symbol.className = "symbol";
-        symbol.textContent = item.unlocked ? item.icon : "🔒";
+        symbol.textContent = item.unlocked ? (item.icon || "✦") : "🔒";
 
         const title = document.createElement("strong");
         title.textContent = item.title;
@@ -620,37 +597,8 @@ function renderNutrition() {
     $("mealsStat").textContent = meals.length;
     $("foodVarietyStat").textContent = uniqueFoods.size;
 
-    const FOOD_NAMES = {
-        rice: "Rice",
-        chicken: "Chicken",
-        egg: "Egg",
-        bread: "Bread",
-        milk: "Milk",
-        banana: "Banana",
-        apple: "Apple",
-        oats: "Oats",
-        yogurt: "Yogurt",
-        potato: "Potato",
-        salmon: "Salmon",
-        tuna: "Tuna",
-        cheese: "Cheese",
-        chickpeas: "Chickpeas",
-        hummus: "Hummus",
-        falafel: "Falafel",
-        lentils: "Lentils",
-        mujaddara: "Mujaddara",
-        oliveoil: "Olive Oil",
-        cucumber: "Cucumber",
-        tomato: "Tomato",
-        avocado: "Avocado",
-        almonds: "Almonds",
-        dates: "Dates",
-        pasta: "Pasta",
-        beans: "Beans"
-    };
-
     $("topFoodStat").textContent = mostCommon
-        ? (FOOD_NAMES[mostCommon[0]] || mostCommon[0])
+        ? (meals.find(meal => meal.foodId === mostCommon[0])?.foodName || "—")
         : "—";
 
     const buckets = periodBuckets();
@@ -705,7 +653,7 @@ function filteredHistory() {
     const end = $("endDate").value;
 
     return workouts.filter(w => {
-        if (!w.type.toLowerCase().includes(search)) return false;
+        if (!w.name.toLowerCase().includes(search) && !w.type.toLowerCase().includes(search)) return false;
         if (type !== "all" && w.type !== type) return false;
         if (status === "completed" && !w.completed) return false;
         if (status === "pending" && w.completed) return false;
@@ -743,7 +691,7 @@ function renderHistory() {
 
         [
             w.date,
-            w.type,
+            w.name,
             w.time || "—",
             w.duration + " min"
         ].forEach(value => {
@@ -780,13 +728,13 @@ function renderInsights() {
 
     const messages = [];
 
-    if (!workouts.length) {
+    if (!scheduledTotal) {
         messages.push(
             "No workouts scheduled yet. Visit Schedule to add your first workout."
         );
     } else {
         messages.push(
-            `You have completed ${done.length} of ${workouts.length} scheduled workouts.`
+            `You have completed ${scheduledCompleted} of ${scheduledTotal} scheduled workouts.`
         );
     }
 
@@ -847,7 +795,7 @@ function exportCSV() {
         ["Date", "Workout", "Time", "Duration Minutes", "Status"],
         ...filteredHistory().map(w => [
             w.date,
-            w.type,
+            w.name,
             w.time,
             w.duration,
             w.completed ? "Completed" : "Not Completed"
@@ -901,9 +849,7 @@ $("periodSelect").addEventListener("change", () => {
 });
 
 $("refreshBtn").addEventListener("click", () => {
-    loadData();
-    renderAll();
-    showToast("Progress updated.");
+    loadData(true);
 });
 
 $("prevMonth").addEventListener("click", () => {
@@ -928,7 +874,7 @@ $("nextMonth").addEventListener("click", () => {
     renderSelectedDay();
 });
 
-$("goalForm").addEventListener("submit", event => {
+$("goalForm").addEventListener("submit", async event => {
     event.preventDefault();
 
     const value = Number($("weeklyGoal").value);
@@ -938,15 +884,27 @@ $("goalForm").addEventListener("submit", event => {
         return;
     }
 
-    weeklyGoal = value;
+    if (!weekStart || loading || saving) {
+        showToast("Wait for progress to load before saving a goal.");
+        return;
+    }
 
+    saving = true;
+    const button = $("goalForm").querySelector('button[type="submit"]');
+    button.disabled = true;
     try {
-        localStorage.setItem(GOAL_KEY, String(value));
+        const data = await progressRequest({ target: value, weekStart });
+        weeklyGoal = data.weeklyGoal;
+        $("weeklyGoal").value = weeklyGoal;
         renderGoal();
         showToast("Weekly goal saved.");
-    } catch {
-        showToast("Could not save your goal.");
+    } catch (error) {
+        showToast(error instanceof SyntaxError ? "Could not save your goal." : error.message);
+    } finally {
+        saving = false;
+        button.disabled = false;
     }
+
 });
 
 [
@@ -978,23 +936,9 @@ $("printReport").addEventListener("click", () => {
 
 // Refresh when returning from Schedule or Nutrition.
 
-window.addEventListener("pageshow", () => {
-    loadData();
-    renderAll();
+window.addEventListener("pageshow", event => {
+    if (event.persisted) loadData();
 });
 
-window.addEventListener("storage", event => {
-    if (
-        event.key === SCHEDULE_KEY ||
-        event.key === NUTRITION_KEY ||
-        event.key === GOAL_KEY
-    ) {
-        loadData();
-        renderAll();
-    }
-});
-
-// INITIAL LOAD
-
-loadData();
 renderAll();
+loadData();

@@ -1,13 +1,281 @@
+<?php
+require_once __DIR__ . '/../../includes/auth_check.php';
 
+const PROFILE_IMAGE_HEADER = '<?php http_response_code(404); exit; __halt_compiler();';
+
+$profileUserId = (int) $_SESSION['user_id'];
+$_SESSION['profile_csrf'] = $_SESSION['profile_csrf'] ?? bin2hex(random_bytes(32));
+$profileCsrf = $_SESSION['profile_csrf'];
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$avatarRequest = ($_GET['profile_avatar'] ?? '') === '1';
+$profileDb = null;
+$newAvatar = null;
+
+try {
+    $profileDb = require __DIR__ . '/../../includes/db.php';
+    $profileDb->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+    if ($method === 'POST') {
+        header('Content-Type: application/json; charset=utf-8');
+        if (!hash_equals($profileCsrf, $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')) {
+            throw new DomainException('Reload the page and try again.', 403);
+        }
+
+        $isUpload = ($_SERVER['HTTP_X_PROFILE_ACTION'] ?? '') === 'avatar';
+        if ($isUpload) {
+            $input = ['action' => 'avatar'];
+        } else {
+            $raw = file_get_contents('php://input', false, null, 0, 8193);
+            $input = $raw === false || strlen($raw) > 8192 ? null : json_decode($raw, true);
+            if (!is_array($input)) {
+                throw new DomainException('Invalid profile request.', 400);
+            }
+        }
+
+        $profileDb->beginTransaction();
+        $account = readProfileUser($profileDb, $profileUserId, true);
+        if ($isUpload) {
+            $newAvatar = storeProfileImage($_FILES['avatar'] ?? []);
+            $update = $profileDb->prepare('UPDATE users SET avatar = ? WHERE user_id = ?');
+            $update->execute([$newAvatar, $profileUserId]);
+        } else {
+            saveProfileChanges($profileDb, $profileUserId, $account, $input);
+        }
+
+        $profileData = loadProfileData($profileDb, $profileUserId);
+        $response = json_encode(['profile' => $profileData], JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+        $profileDb->commit();
+        $_SESSION['full_name'] = $profileData['fullName'];
+        if ($newAvatar !== null && ($oldPath = profileImagePath($account['avatar'])) && is_file($oldPath)) {
+            @unlink($oldPath);
+        }
+        echo $response;
+        exit;
+    }
+
+    if ($method !== 'GET') {
+        header('Allow: GET, POST');
+        throw new DomainException('Method not allowed.', 405);
+    }
+
+    if ($avatarRequest) {
+        sendProfileImage(readProfileUser($profileDb, $profileUserId)['avatar']);
+        exit;
+    }
+
+    $profileData = loadProfileData($profileDb, $profileUserId);
+    $_SESSION['full_name'] = $profileData['fullName'];
+} catch (Throwable $error) {
+    if ($profileDb instanceof PDO && $profileDb->inTransaction()) {
+        $profileDb->rollBack();
+    }
+    if ($newAvatar !== null && ($path = profileImagePath($newAvatar)) && is_file($path)) {
+        @unlink($path);
+    }
+    $message = 'Unable to load or save your profile. Please try again.';
+    $status = 503;
+    if ($error instanceof DomainException) {
+        $message = $error->getMessage();
+        $status = $error->getCode();
+    } elseif ($error instanceof PDOException && (int) ($error->errorInfo[1] ?? 0) === 1062) {
+        $message = 'That email is already in use.';
+        $status = 409;
+    } else {
+        error_log($error->getMessage());
+    }
+    http_response_code($status);
+    if ($method === 'POST') {
+        echo json_encode(['error' => $message]);
+    } else {
+        echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+    }
+    exit;
+}
+
+function readProfileUser(PDO $db, int $userId, bool $lock = false): array
+{
+    $query = $db->prepare(
+            'SELECT full_name, email, age, fitness_level, training_location, fitness_goal, favorite_activity, avatar
+         FROM users WHERE user_id = ?' . ($lock ? ' FOR UPDATE' : '')
+    );
+    $query->execute([$userId]);
+    $user = $query->fetch(PDO::FETCH_ASSOC);
+    $query->closeCursor();
+    if ($user === false) {
+        throw new DomainException('Sign in again to continue.', 401);
+    }
+    return $user;
+}
+
+function loadProfileData(PDO $db, int $userId): array
+{
+    $user = readProfileUser($db, $userId);
+    $favorites = $db->prepare('SELECT DISTINCT activity_name FROM user_favorites WHERE user_id = ? ORDER BY activity_name');
+    $favorites->execute([$userId]);
+
+    return [
+            'fullName' => $user['full_name'],
+            'email' => $user['email'],
+            'age' => $user['age'] ?? '',
+            'fitnessLevel' => $user['fitness_level'] ?? 'Beginner',
+            'trainingLocation' => $user['training_location'] ?? '',
+            'fitnessGoal' => $user['fitness_goal'] ?? '',
+            'favoriteActivity' => $user['favorite_activity'] ?? '',
+            'favorites' => $favorites->fetchAll(PDO::FETCH_COLUMN),
+            'avatar' => profileImagePath($user['avatar']) ? 'profile.php?profile_avatar=1&v=' . rawurlencode($user['avatar']) : '',
+    ];
+}
+
+function profileText($value, int $max): string
+{
+    if (!is_string($value) || !preg_match('/\A.{0,' . $max . '}\z/u', trim($value))) {
+        throw new DomainException('Check the length of your profile information.', 422);
+    }
+    return trim($value);
+}
+
+function profileChoice($value, array $choices, string $previous = ''): string
+{
+    if ($value === $previous || in_array($value, $choices, true)) {
+        return $value;
+    }
+    throw new DomainException('Choose one of the options shown.', 422);
+}
+
+function saveProfileChanges(PDO $db, int $userId, array $account, array $input): void
+{
+    $activities = ['Strength Training', 'Cardio', 'Yoga Flow', 'Indoor Cycling'];
+    switch ($input['action'] ?? null) {
+        case 'personal':
+            $name = profileText($input['fullName'] ?? null, 100);
+            $email = profileText($input['email'] ?? null, 150);
+            $age = $input['age'] ?? null;
+            if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                throw new DomainException('Enter your name and a valid email address.', 422);
+            }
+            if ($age !== null && (!is_int($age) || $age < 1 || $age > 120)) {
+                throw new DomainException('Enter a valid age or leave it blank.', 422);
+            }
+            $level = profileChoice(
+                    $input['fitnessLevel'] ?? null, ['Beginner', 'Intermediate', 'Advanced'], $account['fitness_level'] ?? ''
+            );
+            $emailCheck = $db->prepare('SELECT user_id FROM users WHERE email = ? AND user_id <> ? LIMIT 1');
+            $emailCheck->execute([$email, $userId]);
+            if ($emailCheck->fetchColumn() !== false) {
+                throw new DomainException('That email is already in use.', 409);
+            }
+            $emailCheck->closeCursor();
+            $save = $db->prepare('UPDATE users SET full_name = ?, email = ?, age = ?, fitness_level = ? WHERE user_id = ?');
+            $save->execute([$name, $email, $age, $level, $userId]);
+            return;
+
+        case 'preferences':
+            $location = profileChoice($input['trainingLocation'] ?? null, ['', 'Gym', 'In Home'], $account['training_location'] ?? '');
+            $goal = profileChoice(
+                    $input['fitnessGoal'] ?? null,
+                    ['', 'Build Strength', 'Improve Endurance', 'Stay Active', 'Improve Flexibility', 'General Wellness'],
+                    $account['fitness_goal'] ?? ''
+            );
+            $favorite = profileChoice(
+                    $input['favoriteActivity'] ?? null, array_merge([''], $activities), $account['favorite_activity'] ?? ''
+            );
+            $save = $db->prepare('UPDATE users SET training_location = ?, fitness_goal = ?, favorite_activity = ? WHERE user_id = ?');
+            $save->execute([$location === '' ? null : $location, $goal === '' ? null : $goal, $favorite === '' ? null : $favorite, $userId]);
+            return;
+
+        case 'favorites':
+            $favorites = $input['favorites'] ?? null;
+            if (!is_array($favorites)) {
+                throw new DomainException('Choose valid favorite workouts.', 422);
+            }
+            $allowed = array_merge($activities, loadProfileData($db, $userId)['favorites']);
+            foreach ($favorites as $activity) {
+                if (!in_array($activity, $allowed, true)) {
+                    throw new DomainException('Choose valid favorite workouts.', 422);
+                }
+            }
+            $delete = $db->prepare('DELETE FROM user_favorites WHERE user_id = ?');
+            $delete->execute([$userId]);
+            $insert = $db->prepare('INSERT INTO user_favorites (user_id, activity_name) VALUES (?, ?)');
+            foreach (array_unique($favorites) as $activity) {
+                $insert->execute([$userId, $activity]);
+            }
+            return;
+    }
+    throw new DomainException('Unknown profile action.', 400);
+}
+
+function profileImagePath(?string $key): ?string
+{
+    return $key !== null && preg_match('/\A[a-f0-9]{32}\.(?:jpg|png|gif|webp)\z/', $key)
+            ? __DIR__ . '/../../includes/profile_avatars/' . $key . '.php'
+            : null;
+}
+
+function storeProfileImage(array $file): string
+{
+    $tmp = $file['tmp_name'] ?? '';
+    if (($file['error'] ?? null) !== UPLOAD_ERR_OK || !is_string($tmp) || !is_uploaded_file($tmp)
+            || ($file['size'] ?? 0) < 1 || $file['size'] > 2 * 1024 * 1024) {
+        throw new DomainException('Choose a profile picture under 2 MB.', 422);
+    }
+    $image = @getimagesize($tmp);
+    $extensions = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif', IMAGETYPE_WEBP => 'webp'];
+    $extension = $extensions[$image[2] ?? 0] ?? null;
+    if (!$extension || $image[0] > 8192 || $image[1] > 8192) {
+        throw new DomainException('Choose a JPEG, PNG, GIF or WebP image up to 8192 pixels per side.', 422);
+    }
+    $key = bin2hex(random_bytes(16)) . '.' . $extension;
+    $path = profileImagePath($key);
+    $directory = dirname($path);
+    if (!is_dir($directory) && !@mkdir($directory, 0700) && !is_dir($directory)) {
+        throw new RuntimeException('Could not create the avatar storage directory.');
+    }
+    $bytes = file_get_contents($tmp);
+    if ($bytes === false) {
+        throw new RuntimeException('Could not read the uploaded avatar.');
+    }
+
+    // PHP returns a 404 on direct requests. The authenticated endpoint streams only the image bytes.
+    $content = PROFILE_IMAGE_HEADER . $bytes;
+    if (@file_put_contents($path, $content, LOCK_EX) !== strlen($content)) {
+        if (is_file($path)) @unlink($path);
+        throw new RuntimeException('Could not write the profile image.');
+    }
+    @chmod($path, 0600);
+    return $key;
+}
+
+function sendProfileImage(?string $key): void
+{
+    $path = profileImagePath($key);
+    $file = $path && is_file($path) ? @fopen($path, 'rb') : false;
+    if (!$file || fread($file, strlen(PROFILE_IMAGE_HEADER)) !== PROFILE_IMAGE_HEADER) {
+        if ($file) fclose($file);
+        http_response_code(404);
+        return;
+    }
+    $mime = ['jpg' => 'jpeg', 'png' => 'png', 'gif' => 'gif', 'webp' => 'webp'];
+    header('Content-Type: image/' . $mime[pathinfo($key, PATHINFO_EXTENSION)]);
+    header('X-Content-Type-Options: nosniff');
+    fpassthru($file);
+    fclose($file);
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="profile-csrf" content="<?= htmlspecialchars($profileCsrf, ENT_QUOTES, 'UTF-8') ?>">
     <title>FitLife | My Profile</title>
     <link rel="stylesheet" href="../css/profile.css">
     <link rel="stylesheet" href="../css/layout.css">
-    <script src="../js/profile.js" defer></script>
+    <script id="profileData" type="application/json"><?= json_encode(
+                $profileData,
+                JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE
+        ) ?></script>
+    <script src="../js/profile.js?v=database" defer></script>
 </head>
 <body>
 
@@ -28,16 +296,15 @@
 
         <div class="small-label second">ACCOUNT</div>
         <nav>
-            <a class="nav-item active" href="profile.html" aria-current="page">
+            <a class="nav-item active" href="profile.php" aria-current="page">
                 ♙ &nbsp; Profile
             </a>
             <a class="nav-item" href="settings.php">⚙ &nbsp; Settings</a>
         </nav>
 
         <div class="sidebar-bottom">
-            <div class="avatar" id="sidebarAvatar">FL</div>
-            <div>
-                <strong id="sidebarName">FitLife Member</strong>
+            <div class="avatar" id="sidebarAvatar" aria-hidden="true">FL</div>
+            <div><strong id="sidebarName" dir="auto"><?= htmlspecialchars($profileData['fullName'], ENT_QUOTES, 'UTF-8') ?></strong>
                 <small>Personal account</small>
             </div>
         </div>
@@ -155,7 +422,7 @@
                         <span class="achievement-icon">✦</span>
                         <div>
                             <strong>First Workout</strong>
-                            <small id="firstWorkoutStatus">Not unlocked yet</small>
+                            <small id="firstWorkoutStatus">Loading…</small>
                         </div>
                     </div>
 
@@ -163,7 +430,7 @@
                         <span class="achievement-icon">★</span>
                         <div>
                             <strong>Consistency Star</strong>
-                            <small id="consistencyStatus">Not unlocked yet</small>
+                            <small id="consistencyStatus">Loading…</small>
                         </div>
                     </div>
 
@@ -171,7 +438,7 @@
                         <span class="achievement-icon">◈</span>
                         <div>
                             <strong>Workout Explorer</strong>
-                            <small id="explorerStatus">Not unlocked yet</small>
+                            <small id="explorerStatus">Loading…</small>
                         </div>
                     </div>
                 </div>
@@ -259,11 +526,11 @@
             <div class="form-grid">
                 <div class="form-field">
                     <label for="fullName">Full Name *</label>
-                    <input id="fullName" type="text" maxlength="80" required>
+                    <input id="fullName" type="text" maxlength="100" required>
                 </div>
                 <div class="form-field">
-                    <label for="email">Email Address</label>
-                    <input id="email" type="email">
+                    <label for="email">Email Address *</label>
+                    <input id="email" type="email" maxlength="150" required>
                 </div>
                 <div class="form-field">
                     <label for="age">Age (optional)</label>
@@ -422,21 +689,21 @@
                 <div class="badge-art">✦</div>
                 <h3>First Workout</h3>
                 <p>Complete your first workout.</p>
-                <small id="badgeFirst">Locked</small>
+                <small id="badgeFirst">Loading…</small>
             </div>
 
             <div class="badge-card">
                 <div class="badge-art">★</div>
                 <h3>Consistency Star</h3>
-                <p>Be active on five different days.</p>
-                <small id="badgeConsistency">Locked</small>
+                <p>Be active three days in a row.</p>
+                <small id="badgeConsistency">Loading…</small>
             </div>
 
             <div class="badge-card">
                 <div class="badge-art">◈</div>
                 <h3>Workout Explorer</h3>
-                <p>Try three different workout types.</p>
-                <small id="badgeExplorer">Locked</small>
+                <p>Try strength training, cardio, yoga and indoor cycling.</p>
+                <small id="badgeExplorer">Loading…</small>
             </div>
         </div>
 
@@ -447,7 +714,7 @@
 </div>
 
 <!-- AVATAR INPUT -->
-<input type="file" id="avatarInput" accept="image/*" hidden>
+<input type="file" id="avatarInput" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
 
 <!-- NOTIFICATION -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

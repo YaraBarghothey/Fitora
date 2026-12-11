@@ -1,13 +1,232 @@
+<?php
+require_once __DIR__ . '/../../includes/auth_check.php';
 
+$scheduleUserId = (int) $_SESSION['user_id'];
+$_SESSION['schedule_csrf'] = $_SESSION['schedule_csrf'] ?? bin2hex(random_bytes(32));
+$scheduleCsrf = $_SESSION['schedule_csrf'];
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+if ($method !== 'GET' || ($_GET['schedule_data'] ?? null) === '1') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+
+    $pdo = null;
+    try {
+        if ($method !== 'GET' && $method !== 'POST') {
+            header('Allow: GET, POST');
+            throw new DomainException('Method not allowed.', 405);
+        }
+
+        if ($method === 'POST') {
+            $submittedToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+            if (!hash_equals($scheduleCsrf, $submittedToken)) {
+                throw new DomainException('Reload the page and try again.', 403);
+            }
+            $body = file_get_contents('php://input', false, null, 0, 16385);
+            if ($body === false || strlen($body) > 16384) {
+                throw new DomainException('Request is too large.', 413);
+            }
+            $input = json_decode($body, true);
+            if (!is_array($input)) {
+                throw new DomainException('Invalid request.', 400);
+            }
+        }
+
+        $pdo = require __DIR__ . '/../../includes/db.php';
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        if ($method === 'POST') {
+            $pdo->beginTransaction();
+            // Serialize schedule writes for this account, including checks for occupied slots.
+            $lock = $pdo->prepare('SELECT user_id FROM users WHERE user_id = ? FOR UPDATE');
+            $lock->execute([$scheduleUserId]);
+            if ($lock->fetchColumn() === false) {
+                throw new DomainException('Sign in again to continue.', 401);
+            }
+            $lock->closeCursor();
+            applyScheduleChange($pdo, $scheduleUserId, $input);
+        }
+
+        $query = $pdo->prepare(
+                'SELECT schedule_id AS id, workout_type AS type, workout_date AS date,
+                    workout_time AS time, duration, completed
+             FROM schedule WHERE user_id = ?
+             ORDER BY workout_date, workout_time, schedule_id'
+        );
+        $query->execute([$scheduleUserId]);
+        $workouts = $query->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($workouts as &$workout) {
+            $workout['id'] = (int) $workout['id'];
+            $workout['duration'] = (int) $workout['duration'];
+            $workout['completed'] = (bool) $workout['completed'];
+            $workout['time'] = substr($workout['time'], 0, 5);
+        }
+        unset($workout);
+        $response = json_encode(['workouts' => $workouts], JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+        if ($pdo->inTransaction()) {
+            $pdo->commit();
+        }
+        echo $response;
+    } catch (Throwable $error) {
+        if ($pdo instanceof PDO && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        $status = 503;
+        $message = 'The schedule is temporarily unavailable. Please try again.';
+        if ($error instanceof DomainException) {
+            $status = $error->getCode();
+            $message = $error->getMessage();
+        } else {
+            error_log($error->getMessage());
+        }
+        http_response_code($status);
+        echo json_encode(['error' => $message]);
+    }
+    exit;
+}
+
+function scheduleWorkoutFields($workout): array
+{
+    if (!is_array($workout)) {
+        throw new DomainException('Invalid workout.', 422);
+    }
+    $type = $workout['type'] ?? null;
+    $date = $workout['date'] ?? null;
+    $time = $workout['time'] ?? null;
+    $duration = $workout['duration'] ?? null;
+
+    if (!is_string($type) || !preg_match('/\A.{1,50}\z/us', trim($type))
+            || !is_string($date) || !preg_match('/\A[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}\z/', $date)
+            || !checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))
+            || !is_string($time) || !preg_match('/\A(?:[01][0-9]|2[0-3]):[0-5][0-9]\z/', $time)
+            || !is_int($duration) || $duration < 1 || $duration > 1440) {
+        throw new DomainException('Choose a valid workout type, date, time and duration.', 422);
+    }
+    if ($date <= (new DateTimeImmutable('today'))->format('Y-m-d')) {
+        throw new DomainException('Choose a workout date from tomorrow onward.', 422);
+    }
+    return [trim($type), $date, $time . ':00', $duration];
+}
+
+function ensureScheduleSlotIsFree(PDO $pdo, int $userId, array $fields, int $excludedId = 0): void
+{
+    $check = $pdo->prepare(
+            'SELECT schedule_id FROM schedule
+         WHERE user_id = ? AND workout_date = ? AND workout_time >= ?
+           AND workout_time < ADDTIME(?, \'00:01:00\') AND schedule_id <> ? LIMIT 1'
+    );
+    $check->execute([$userId, $fields[1], $fields[2], $fields[2], $excludedId]);
+    if ($check->fetchColumn() !== false) {
+        throw new DomainException('Another workout is scheduled at this time.', 409);
+    }
+}
+
+function applyScheduleChange(PDO $pdo, int $userId, array $input): void
+{
+    $action = $input['action'] ?? null;
+    if ($action === 'add') {
+        $items = $input['workouts'] ?? null;
+        if (!is_array($items) || count($items) < 1 || count($items) > 5) {
+            throw new DomainException('Choose between one and five workouts.', 422);
+        }
+        $insert = $pdo->prepare(
+                'INSERT INTO schedule (user_id, workout_type, workout_date, workout_time, duration)
+             VALUES (?, ?, ?, ?, ?)'
+        );
+        foreach ($items as $item) {
+            $fields = scheduleWorkoutFields($item);
+            ensureScheduleSlotIsFree($pdo, $userId, $fields);
+            $insert->execute(array_merge([$userId], $fields));
+        }
+        return;
+    }
+
+    if (!in_array($action, ['edit', 'complete', 'delete'], true)) {
+        throw new DomainException('Unknown schedule action.', 400);
+    }
+    $id = $input['id'] ?? null;
+    if (!is_int($id) || $id < 1 || $id > 2147483647) {
+        throw new DomainException('Invalid workout ID.', 422);
+    }
+
+    $select = $pdo->prepare(
+            'SELECT workout_type, duration FROM schedule WHERE user_id = ? AND schedule_id = ? FOR UPDATE'
+    );
+    $select->execute([$userId, $id]);
+    $current = $select->fetch(PDO::FETCH_ASSOC);
+    if ($current === false) {
+        throw new DomainException('Workout not found. Reload your schedule.', 404);
+    }
+    $select->closeCursor();
+
+    if ($action === 'edit') {
+        $fields = scheduleWorkoutFields($input['workout'] ?? null);
+        ensureScheduleSlotIsFree($pdo, $userId, $fields, $id);
+        $update = $pdo->prepare(
+                'UPDATE schedule SET workout_type = ?, workout_date = ?, workout_time = ?, duration = ?
+             WHERE user_id = ? AND schedule_id = ?'
+        );
+        $update->execute(array_merge($fields, [$userId, $id]));
+        $history = $pdo->prepare(
+                'UPDATE workout_history SET workout_name = ?, workout_type = ?, duration = ?
+             WHERE user_id = ? AND schedule_id = ?'
+        );
+        $history->execute([$fields[0], $fields[0], $fields[3], $userId, $id]);
+        return;
+    }
+
+    if ($action === 'delete') {
+        // Keep completed workouts in the dashboard history after deleting the appointment.
+        $detach = $pdo->prepare('UPDATE workout_history SET schedule_id = NULL WHERE user_id = ? AND schedule_id = ?');
+        $detach->execute([$userId, $id]);
+        $delete = $pdo->prepare('DELETE FROM schedule WHERE user_id = ? AND schedule_id = ?');
+        $delete->execute([$userId, $id]);
+        return;
+    }
+
+    $completed = $input['completed'] ?? null;
+    if (!is_bool($completed)) {
+        throw new DomainException('Invalid completion status.', 422);
+    }
+
+    if ($completed) {
+        $history = $pdo->prepare('SELECT history_id FROM workout_history WHERE user_id = ? AND schedule_id = ? LIMIT 1');
+        $history->execute([$userId, $id]);
+        $hasHistory = $history->fetchColumn() !== false;
+        $history->closeCursor();
+        if (!$hasHistory) {
+            $insertHistory = $pdo->prepare(
+                    'INSERT INTO workout_history
+                 (user_id, schedule_id, workout_name, workout_type, duration, completed_at)
+                 VALUES (?, ?, ?, ?, ?, ?)'
+            );
+            $insertHistory->execute([
+                    $userId, $id, $current['workout_type'], $current['workout_type'],
+                    $current['duration'], (new DateTimeImmutable())->format('Y-m-d H:i:s'),
+            ]);
+        }
+    } else {
+        $undo = $pdo->prepare('DELETE FROM workout_history WHERE user_id = ? AND schedule_id = ?');
+        $undo->execute([$userId, $id]);
+    }
+
+    $update = $pdo->prepare('UPDATE schedule SET completed = ? WHERE user_id = ? AND schedule_id = ?');
+    $update->execute([(int) $completed, $userId, $id]);
+}
+
+//require __DIR__ . '/../../includes/sidebar_account.php';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="schedule-csrf" content="<?= htmlspecialchars($scheduleCsrf, ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="schedule-time-zone" content="<?= htmlspecialchars(date_default_timezone_get(), ENT_QUOTES, 'UTF-8') ?>">
     <title>FitLife | Schedule</title>
     <link rel="stylesheet" href="../css/schedule.css">
     <link rel="stylesheet" href="../css/layout.css">
-    <script src="../js/schedule.js" defer></script>
+    <script src="../js/schedule.js?v=generated-times" defer></script>
 </head>
 <body>
 
@@ -17,19 +236,19 @@
     <aside class="sidebar">
         <a href="index.php" class="logo">✦ Fit<span>Life</span></a>
 
-        <p class="menu-label">MAIN MENU</p>
+        <div class="small-label">MAIN MENU</div>
 
 
         <nav>
             <a class="nav-item" href="index.php">◫ &nbsp; Dashboard</a>
             <a class="nav-item" href="welcome.php">◈ &nbsp; Workouts</a>
-            <a class="nav-item active" href="schedule.html">▦ &nbsp; Schedule</a>
+            <a class="nav-item active" href="schedule.php" aria-current="page">▦ &nbsp; Schedule</a>
             <a class="nav-item" href="nutrition.php">♡ &nbsp; Nutrition</a>
             <a class="nav-item" href="progress.php">▥ &nbsp; Progress</a>
         </nav>
 
 
-        <p class="menu-label account-label">ACCOUNT</p>
+        <div class="small-label second">ACCOUNT</div>
 
         <nav>
             <a href="profile.php" class="nav-item">♙ &nbsp; Profile</a>
@@ -39,7 +258,7 @@
         <div class="sidebar-bottom">
             <div class="avatar">FL</div>
             <div>
-                <strong>FitLife Member</strong>
+                <strong><?= htmlspecialchars((string) ($_SESSION['full_name'] ?? 'FitLife Member'), ENT_QUOTES, 'UTF-8') ?></strong>
                 <small>Personal account</small>
             </div>
         </div>

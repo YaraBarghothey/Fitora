@@ -3,8 +3,6 @@
 
 const $ = id => document.getElementById(id);
 
-const STORAGE_KEY = "fitlife_nutrition_v1";
-
 const MEAL_TYPES = [
     "Breakfast",
     "Lunch",
@@ -26,41 +24,71 @@ function round(value) {
     return Math.round(value * 10) / 10;
 }
 
-let entries = loadEntries();
+let entries = [];
+let foods = [];
+let nutritionReady = false;
+let saving = false;
 let selectedFood = null;
 let editingId = null;
 let toastTimer;
 
-// LOAD SAVED MEALS
+async function nutritionRequest(change) {
+    const options = { cache: "no-store", headers: { Accept: "application/json" } };
+    let url = "nutrition.php?nutrition_data=1";
+    if (change) {
+        url = "nutrition.php";
+        options.method = "POST";
+        options.headers["Content-Type"] = "application/json";
+        options.headers["X-CSRF-Token"] = document.querySelector('meta[name="nutrition-csrf"]').content;
+        options.body = JSON.stringify(change);
+    }
 
-function loadEntries() {
+    const response = await fetch(url, options);
+    if (response.redirected) {
+        window.location.assign(response.url);
+        throw new Error("Sign in again to continue.");
+    }
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.error || "The meal could not be saved.");
+    }
+    return data;
+}
+
+async function loadNutrition() {
     try {
-        const data = JSON.parse(
-            localStorage.getItem(STORAGE_KEY) || "[]"
-        );
-
-        return Array.isArray(data) ? data : [];
+        const data = await nutritionRequest();
+        entries = data.entries;
+        foods = data.foods;
+        nutritionReady = true;
+        render();
+        showSuggestions();
     } catch {
-        return [];
+        showToast("Could not load nutrition data. Reload the page to try again.");
     }
 }
 
-// SAVE MEALS
-
-function persist() {
-    try {
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(entries)
-        );
-        return true;
-    } catch {
-        showToast("Unable to save in this browser.");
+async function saveNutrition(change, button) {
+    if (saving) return false;
+    if (!nutritionReady) {
+        showToast("Wait for nutrition data to load, or reload the page.");
         return false;
     }
-}
 
-// NOTIFICATION
+    saving = true;
+    button.disabled = true;
+    try {
+        const data = await nutritionRequest(change);
+        entries = data.entries;
+        return true;
+    } catch (error) {
+        showToast(error instanceof SyntaxError ? "Nutrition data is temporarily unavailable." : error.message);
+        return false;
+    } finally {
+        saving = false;
+        button.disabled = false;
+    }
+}
 
 function showToast(message) {
     const toast = $("toast");
@@ -95,7 +123,7 @@ function matches(food, query) {
 }
 
 function findExact(query) {
-    return FOOD_DATA.find(food =>
+    return foods.find(food =>
         [
             food.name,
             food.ar,
@@ -143,7 +171,7 @@ function showSuggestions() {
 
     if (!query) return;
 
-    const results = FOOD_DATA
+    const results = foods
         .filter(food => matches(food, query))
         .slice(0, 8);
 
@@ -287,7 +315,7 @@ function render() {
     };
 
     dayEntries.forEach(item => {
-        const food = FOOD_DATA.find(
+        const food = foods.find(
             f => f.id === item.foodId
         );
 
@@ -326,7 +354,7 @@ function render() {
 
         const totalCalories = mealItems.reduce(
             (sum, item) => {
-                const food = FOOD_DATA.find(
+                const food = foods.find(
                     f => f.id === item.foodId
                 );
 
@@ -355,7 +383,7 @@ function render() {
         }
 
         mealItems.forEach(item => {
-            const food = FOOD_DATA.find(
+            const food = foods.find(
                 f => f.id === item.foodId
             );
 
@@ -389,6 +417,7 @@ function render() {
             editButton.textContent = "Edit";
 
             editButton.addEventListener("click", () => {
+                if (saving) return;
                 editingId = item.id;
                 selectedFood = food;
 
@@ -415,17 +444,12 @@ function render() {
             deleteButton.type = "button";
             deleteButton.textContent = "Delete";
 
-            deleteButton.addEventListener("click", () => {
-                entries = entries.filter(
-                    entry => entry.id !== item.id
-                );
-
-                persist();
+            deleteButton.addEventListener("click", async () => {
+                if (!await saveNutrition({ action: "delete", id: item.id }, deleteButton)) return;
 
                 if (editingId === item.id) {
                     resetForm();
                 }
-
                 render();
                 showToast("Food removed.");
             });
@@ -455,9 +479,10 @@ $("foodSearch").addEventListener(
 
         if (
             event.key === "Enter" &&
-            !selectedFood
+            !selectedFood &&
+            $("foodSearch").value.trim()
         ) {
-            const firstMatch = FOOD_DATA.find(
+            const firstMatch = foods.find(
                 food => matches(
                     food,
                     $("foodSearch").value
@@ -491,7 +516,9 @@ document.addEventListener("click", event => {
 
 $("clearForm").addEventListener(
     "click",
-    resetForm
+    () => {
+        if (!saving) resetForm();
+    }
 );
 
 // CHANGE VIEW DATE
@@ -508,7 +535,7 @@ $("viewDate").addEventListener("change", () => {
 
 $("foodForm").addEventListener(
     "submit",
-    event => {
+    async event => {
         event.preventDefault();
 
         const food =
@@ -525,7 +552,7 @@ $("foodForm").addEventListener(
 
         if (
             !Number.isFinite(amount) ||
-            amount <= 0 ||
+            amount < 1 ||
             amount > 10000
         ) {
             showToast("Enter a valid quantity.");
@@ -537,32 +564,17 @@ $("foodForm").addEventListener(
             return;
         }
 
-        const id = editingId || (
-            typeof crypto !== "undefined" &&
-            crypto.randomUUID
-                ? crypto.randomUUID()
-                : `${Date.now()}-${Math.random()}`
-        );
-
-        const entry = {
-            id,
+        const wasEditing = editingId !== null;
+        const change = {
+            action: wasEditing ? "edit" : "add",
+            id: editingId,
             foodId: food.id,
             amount,
             date,
             meal
         };
 
-        const wasEditing = Boolean(editingId);
-
-        if (wasEditing) {
-            entries = entries.map(item =>
-                item.id === id ? entry : item
-            );
-        } else {
-            entries.push(entry);
-        }
-
-        persist();
+        if (!await saveNutrition(change, $("addFoodBtn"))) return;
 
         $("viewDate").value = date;
 
@@ -590,3 +602,4 @@ $("viewDate").value = todayKey();
 
 resetForm();
 render();
+loadNutrition();

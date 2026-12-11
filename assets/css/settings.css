@@ -30,21 +30,23 @@ a { color: inherit; }
 }
 
 /* SIDEBAR */
-.sidebar {
+/* Sidebar */
+.sidebar.settings-sidebar {
+    font-family: 'DM Sans', sans-serif;
     width: 238px;
-    flex-shrink: 0;
-    background: var(--sidebar);
-    border-right: 1px solid var(--line);
+    background: #13101f;
+    border-right: 1px solid #302945;
     padding: 31px 17px;
     display: flex;
     flex-direction: column;
     position: sticky;
     top: 0;
     height: 100vh;
+    flex-shrink: 0;
 }
 
 .logo {
-    font-family: 'Outfit', sans-serif;
+    font-family: Outfit, sans-serif;
     font-size: 28px;
     font-weight: 800;
     color: white;
@@ -52,7 +54,9 @@ a { color: inherit; }
     margin: 0 15px 52px;
 }
 
-.logo span { color: var(--accent); }
+.logo span {
+    color: #a679ff;
+}
 
 .small-label {
     font-size: 10px;
@@ -62,47 +66,38 @@ a { color: inherit; }
     margin: 0 14px 15px;
 }
 
-.small-label.second { margin-top: 35px; }
-
-.sidebar nav {
-    display: flex;
-    flex-direction: column;
+.small-label.second {
+    margin-top: 35px;
 }
 
-.sidebar .nav-item {
-    display: flex;
-    align-items: center;
+.nav-item {
+    display: block;
     width: 100%;
-    min-height: 48px;
     text-align: left;
-    text-decoration: none !important;
     border: 0;
-    border-left: 3px solid transparent;
-    background: transparent;
+    background: none;
     color: #a8a1bc;
     padding: 14px 17px;
     margin: 4px 0;
     border-radius: 11px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
 }
 
-.sidebar .nav-item:visited { color: #a8a1bc; }
-
-.sidebar .nav-item:hover,
-.sidebar .nav-item.active,
-.sidebar .nav-item.active:visited {
+.nav-item:hover,
+.nav-item.active {
     background: #30234c;
     color: #d9c5ff;
 }
 
-.sidebar .nav-item.active {
-    border-left-color: var(--accent);
+.nav-item.active {
+    border-left: 3px solid #a679ff;
 }
 
-.sidebar-bottom {
+.settings-sidebar .sidebar-bottom {
     margin-top: auto;
-    border-top: 1px solid var(--line);
+    flex-shrink: 0;
+    border-top: 1px solid #302945;
     padding-top: 22px;
     display: flex;
     align-items: center;
@@ -110,7 +105,12 @@ a { color: inherit; }
     font-size: 12px;
 }
 
-.avatar {
+.settings-sidebar #sidebarName {
+    overflow-wrap: anywhere;
+}
+
+.settings-sidebar .avatar {
+    flex-shrink: 0;
     width: 38px;
     height: 38px;
     border-radius: 12px;
@@ -121,17 +121,31 @@ a { color: inherit; }
     overflow: hidden;
 }
 
+.sidebar-bottom small {
+    display: block;
+    color: #9a93b2;
+    margin-top: 4px;
+}
+
+.settings-sidebar nav {
+    display: block;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.sidebar .nav-item {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
 .avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.sidebar-bottom small {
-    display: block;
-    color: var(--muted);
-    margin-top: 4px;
-}
 
 /* MAIN */
 .main-content {
@@ -569,37 +583,49 @@ footer {
     }
 }
 
-@media (max-width: 650px) {
-    .app { display: block; }
+@media (max-width: 1050px) {
+    .sidebar.settings-sidebar {
+        width: 190px;
+    }
+}
 
-    .sidebar {
+@media (max-width: 760px) {
+    .app {
+        display: block;
+    }
+
+    .sidebar.settings-sidebar {
         position: static;
         width: 100%;
         height: auto;
-    }
-
-    .sidebar nav {
-        flex-direction: row;
-        overflow-x: auto;
-    }
-
-    .sidebar .nav-item {
-        width: auto;
-        white-space: nowrap;
-        padding: 10px;
-        font-size: 13px;
-    }
-
-    .sidebar-bottom,
-    .small-label {
-        display: none;
+        padding: 13px;
     }
 
     .logo {
+        margin: 0 0 12px;
         display: block;
-        margin-bottom: 20px;
     }
 
+    .settings-sidebar nav {
+        display: flex;
+        overflow: auto;
+        gap: 5px;
+    }
+
+    .nav-item {
+        width: auto;
+        white-space: nowrap;
+    }
+
+    .small-label,
+    .settings-sidebar .sidebar-bottom,
+    .sidebar .second + nav {
+        display: none;
+    }
+
+}
+
+@media (max-width: 650px) {
     .settings-banner {
         padding: 25px;
     }

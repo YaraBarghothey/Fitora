@@ -140,6 +140,8 @@ document.querySelectorAll("[data-page]").forEach(button => {
 function openWorkout(name) {
 
     $("dialogTitle").textContent = name;
+    $("workoutName").value = name;
+    $("workoutMessage").textContent = "";
 
     seconds = 0;
 
@@ -154,7 +156,7 @@ function openWorkout(name) {
 
 $("startBtn").onclick = () => {
 
-    openWorkout("Start a Workout");
+    openWorkout("Workout");
 
 };
 
@@ -198,16 +200,6 @@ $("notifyBtn").onclick = () => {
 
 $("goalBtn").onclick = () => {
     window.location.href = "progress.php";
-};
-
-// =====================================
-// ADD WORKOUT TO SCHEDULE
-// =====================================
-
-$("addBtn").onclick = () => {
-
-    window.location.href = "schedule.php";
-
 };
 
 // =====================================
@@ -270,11 +262,22 @@ $("timerBtn").onclick = () => {
 // =====================================
 
 $("completeBtn").onclick = () => {
+    if (seconds === 0) {
+        $("workoutMessage").textContent = "Start the timer first.";
+        return;
+    }
+
+    const minutes = Math.ceil(seconds / 60);
+
+    if (minutes > 1440) {
+        $("workoutMessage").textContent = "Workout duration must be 24 hours or less.";
+        return;
+    }
+
     stopTimer();
-    seconds = 0;
-    drawTimer();
-    $("workoutDialog").close();
-    toast("Timer finished.");
+    $("completeBtn").disabled = true;
+    $("workoutDuration").value = String(minutes);
+    $("workoutSaveForm").requestSubmit();
 };
 
 // =====================================
@@ -292,3 +295,7 @@ $("workoutDialog").addEventListener("close", () => {
 // =====================================
 
 updateGoals();
+
+if (dashboard.workoutSaved) {
+    toast("Workout saved.");
+}

@@ -1,68 +1,36 @@
+"use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
 
     const $ = (id) => document.getElementById(id);
 
-    const SETTINGS_KEY = "fitlifeSettings";
-    const PROFILE_KEY = "fitlifeProfile";
-    const AVATAR_KEY = "fitlifeAvatar";
-
-    const defaults = {
-        privateProfile: true,
-        showAchievements: true,
-        workoutReminders: false,
-        progressUpdates: true
-    };
-
-    let settings = { ...defaults };
+    const settings = JSON.parse($("settingsData").textContent);
     let activeModal = null;
     let previousFocus = null;
     let toastTimeout;
+    let saving = false;
+    let accountAction = false;
 
-    // LOAD SETTINGS
-
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem(SETTINGS_KEY) || "null"
-        );
-
-        if (saved && typeof saved === "object") {
-            settings = { ...defaults, ...saved };
+    async function settingsRequest(action) {
+        const response = await fetch("settings.php", {
+            method: "POST",
+            cache: "no-store",
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+                "X-CSRF-Token": document.querySelector('meta[name="settings-csrf"]').content
+            },
+            body: JSON.stringify(action)
+        });
+        if (response.redirected) {
+            window.location.replace(response.url);
+            return null;
         }
-    } catch (error) {
-        console.warn("Could not load settings:", error);
-    }
-
-    // LOAD SIDEBAR PROFILE
-
-    try {
-        const profile = JSON.parse(
-            localStorage.getItem(PROFILE_KEY) || "null"
-        );
-
-        if (profile && profile.fullName) {
-            $("sidebarName").textContent = profile.fullName;
-
-            const words = profile.fullName.trim().split(/\s+/);
-
-            const initials = words.length > 1
-                ? (words[0][0] + words[words.length - 1][0]).toUpperCase()
-                : words[0].slice(0, 2).toUpperCase();
-
-            $("sidebarAvatar").textContent = initials;
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.error || "Could not complete this action.");
         }
-
-        const avatar = localStorage.getItem(AVATAR_KEY);
-
-        if (avatar) {
-            const img = document.createElement("img");
-            img.src = avatar;
-            img.alt = "Profile picture";
-            $("sidebarAvatar").replaceChildren(img);
-        }
-
-    } catch (error) {
-        console.warn("Could not load profile:", error);
+        return data;
     }
 
     // TOAST
@@ -80,36 +48,30 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 2700);
     }
 
-    // SAVE SETTINGS
-
-    function saveSettings() {
-        try {
-            localStorage.setItem(
-                SETTINGS_KEY,
-                JSON.stringify(settings)
-            );
-
-            showToast("Settings saved!");
-        } catch (error) {
-            showToast("Unable to save settings.");
-        }
-    }
-
-    // SWITCHES
-
-    [
-        "privateProfile",
-        "showAchievements",
-        "workoutReminders",
-        "progressUpdates"
-    ].forEach((id) => {
-
-        const input = $(id);
-        input.checked = settings[id];
-
-        input.addEventListener("change", () => {
-            settings[id] = input.checked;
-            saveSettings();
+    const switches = Object.keys(settings).map(id => $(id));
+    switches.forEach(input => {
+        input.checked = settings[input.id];
+        input.addEventListener("change", async () => {
+            if (saving || accountAction) {
+                input.checked = settings[input.id];
+                return;
+            }
+            const requestedValue = input.checked;
+            saving = true;
+            switches.forEach(control => { control.disabled = true; });
+            try {
+                const data = await settingsRequest({ action: "preference", key: input.id, value: requestedValue });
+                if (data) {
+                    settings[input.id] = data.value;
+                    showToast("Settings saved!");
+                }
+            } catch {
+                showToast("Unable to save settings. Try again.");
+            } finally {
+                input.checked = settings[input.id];
+                saving = false;
+                switches.forEach(control => { control.disabled = false; });
+            }
         });
     });
 
@@ -128,7 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function closeModal() {
-        if (!activeModal) return;
+        if (!activeModal || accountAction) return;
 
         activeModal.hidden = true;
         activeModal = null;
@@ -178,6 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     $("changePasswordBtn").addEventListener("click", () => {
         $("passwordForm").reset();
+        ["currentPassword", "newPassword", "confirmPassword"].forEach(id => { $(id).type = "password"; });
         $("passwordMessage").textContent = "";
         openModal("passwordModal");
     });
@@ -194,54 +157,62 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    $("passwordForm").addEventListener("submit", event => {
+    $("passwordForm").addEventListener("submit", async event => {
         event.preventDefault();
-
-        const current = $("currentPassword").value;
-        const next = $("newPassword").value;
-        const confirm = $("confirmPassword").value;
+        if (accountAction || saving) return;
 
         const message = $("passwordMessage");
-
-        if (next.length < 8) {
-            message.textContent =
-                "Password must contain at least 8 characters.";
+        const payload = {
+            action: "password",
+            currentPassword: $("currentPassword").value,
+            newPassword: $("newPassword").value,
+            confirmPassword: $("confirmPassword").value
+        };
+        if (payload.newPassword !== payload.confirmPassword) {
+            message.textContent = "New passwords do not match.";
             return;
         }
-
-        if (next !== confirm) {
-            message.textContent =
-                "New passwords do not match.";
-            return;
+        message.textContent = "";
+        const button = event.submitter || event.target.querySelector('[type="submit"]');
+        accountAction = true;
+        button.disabled = true;
+        let saved = false;
+        try {
+            saved = Boolean(await settingsRequest(payload));
+        } catch (error) {
+            message.textContent = error instanceof SyntaxError ? "Unable to update password." : error.message;
+        } finally {
+            accountAction = false;
+            button.disabled = false;
         }
-
-        if (current === next) {
-            message.textContent =
-                "Choose a password different from your current one.";
-            return;
+        if (saved) {
+            event.target.reset();
+            closeModal();
+            showToast("Password updated.");
         }
-
-        // A real password change requires server-side
-        // verification and secure storage.
-        // Never store passwords in localStorage.
-
-        message.textContent =
-            "Password change needs to be connected to your PHP login system.";
     });
-
-    // LOG OUT
 
     $("logoutBtn").addEventListener("click", () => {
         openModal("logoutModal");
     });
 
-    $("confirmLogout").addEventListener("click", () => {
-
-        // This is a frontend demo.
-        // A real PHP session must be destroyed on the server.
-
-        closeModal();
-        window.location.href = "index.php";
+    $("confirmLogout").addEventListener("click", async event => {
+        if (accountAction || saving) return;
+        const button = event.currentTarget;
+        accountAction = true;
+        button.disabled = true;
+        try {
+            const data = await settingsRequest({ action: "logout" });
+            if (data) window.location.replace(data.redirect);
+        } catch {
+            showToast("Unable to log out. Try again.");
+        } finally {
+            accountAction = false;
+            button.disabled = false;
+        }
     });
 
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) window.location.reload();
+    });
 });

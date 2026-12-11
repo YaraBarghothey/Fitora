@@ -212,10 +212,6 @@
 
                 <small>This month</small>
 
-                <div class="mini-line">
-                    ▂▃▂▅▄▆▅█
-                </div>
-
             </div>
 
 
@@ -234,10 +230,6 @@
                 </div>
 
                 <small>This week</small>
-
-                <div class="mini-line violet">
-                    ▃▄▆▄▅▇█▆
-                </div>
 
             </div>
 
@@ -453,42 +445,28 @@
 
 
                 <div id="scheduleList">
-
-                    <!-- MONDAY -->
-
-                    <div class="schedule-row">
-
-                        <span>MON</span>
-
-                        <div>
-                            <strong>Strength Training</strong>
-                            <small>
-                                6:00 PM · 30 minutes
-                            </small>
-                        </div>
-
-                        <i>Planned</i>
-
-                    </div>
-
-
-                    <!-- WEDNESDAY -->
-
-                    <div class="schedule-row">
-
-                        <span>WED</span>
-
-                        <div>
-                            <strong>Cardio Session</strong>
-                            <small>
-                                5:30 PM · 20 minutes
-                            </small>
-                        </div>
-
-                        <i>Planned</i>
-
-                    </div>
-
+                    <?php if ($upcomingWorkouts === []): ?>
+                        <p>No upcoming workouts yet.</p>
+                    <?php else: ?>
+                        <?php foreach ($upcomingWorkouts as $workout): ?>
+                            <?php
+                            $time = new DateTimeImmutable(
+                                    $workout['workout_date'] . ' ' . $workout['workout_time']
+                            );
+                            ?>
+                            <div class="schedule-row">
+                                <span><?= e(strtoupper($time->format('D'))) ?></span>
+                                <div>
+                                    <strong><?= e($workout['workout_type']) ?></strong>
+                                    <small>
+                                        <?= e($time->format('M j, g:i A')) ?>
+                                        · <?= (int) $workout['duration'] ?> minutes
+                                    </small>
+                                </div>
+                                <i>Planned</i>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
 
             </section>
@@ -525,6 +503,13 @@
      WORKOUT POPUP
 ========================= -->
 
+<form id="workoutSaveForm" method="post" action="index.php" hidden>
+    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+    <input type="hidden" name="workout_token" value="<?= e($workoutToken) ?>">
+    <input type="hidden" name="workout_name" id="workoutName">
+    <input type="hidden" name="duration" id="workoutDuration">
+</form>
+
 <dialog id="workoutDialog">
 
     <form method="dialog">
@@ -534,13 +519,15 @@
         </h3>
 
         <p>
-            Choose how you'd like to start.
+            Start the timer before marking the workout complete.
         </p>
 
         <div class="timer"
              id="timer">
             00:00
         </div>
+
+        <p id="workoutMessage" role="status"></p>
 
         <div class="dialog-actions">
 
