@@ -70,6 +70,16 @@ try {
     if (!$account) {
         throw new DomainException('Sign in again to continue.', 401);
     }
+    $displayName = trim((string) $account['full_name']);
+    if ($displayName === '') {
+        $displayName = trim((string) ($_SESSION['full_name'] ?? '')) ?: 'FitLife Member';
+    }
+    $_SESSION['full_name'] = $displayName;
+    $nameWords = preg_split('/\s+/u', $displayName, -1, PREG_SPLIT_NO_EMPTY) ?: ['FitLife'];
+    $initialsSource = count($nameWords) > 1
+            ? preg_replace('/\A(.).*\z/us', '$1', $nameWords[0]) . preg_replace('/\A(.).*\z/us', '$1', $nameWords[count($nameWords) - 1])
+            : preg_replace('/\A(.{1,2}).*\z/us', '$1', $nameWords[0]);
+    $initials = strtoupper($initialsSource);
     $preferences = [];
     foreach (FITLIFE_SETTINGS as $key => [$column, $default]) {
         $preferences[$key] = isset($account[$column]) ? (bool) $account[$column] : $default;
@@ -162,6 +172,7 @@ function logoutSettingsSession(): void
     <meta name="settings-csrf" content="<?= htmlspecialchars($settingsCsrf, ENT_QUOTES, 'UTF-8') ?>">
     <script type="application/json" id="settingsData"><?= json_encode($preferences) ?></script>
     <title>FitLife | Settings</title>
+    <link rel="stylesheet" href="../css/settings.css?v=account-sidebar">
     <link rel="stylesheet" href="../css/layout.css">
     <script src="../js/settings.js?v=database" defer></script>
 </head>
@@ -170,6 +181,7 @@ function logoutSettingsSession(): void
 <div class="app">
 
     <!-- SIDEBAR -->
+    <aside class="sidebar settings-sidebar">
         <a class="logo" href="index.php">✦ Fit<span>Life</span></a>
 
         <div class="small-label">MAIN MENU</div>
@@ -194,9 +206,11 @@ function logoutSettingsSession(): void
                 <?php if ($avatarUrl): ?>
                     <img src="<?= htmlspecialchars($avatarUrl, ENT_QUOTES, 'UTF-8') ?>" alt="">
                 <?php else: ?>
+                    <?= htmlspecialchars($initials, ENT_QUOTES, 'UTF-8') ?>
                 <?php endif; ?>
             </div>
             <div>
+                <strong id="sidebarName" dir="auto"><?= htmlspecialchars($displayName, ENT_QUOTES, 'UTF-8') ?></strong>
                 <small>Personal account</small>
             </div>
         </div>
