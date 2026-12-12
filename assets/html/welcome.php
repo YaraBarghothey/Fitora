@@ -1,7 +1,8 @@
-<?php require __DIR__ . '/../../includes/sidebar_account.php'; ?>
+<?php require_once __DIR__ . '/../../includes/auth_check.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../js/fitlife-appearance.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
@@ -10,7 +11,9 @@
 
     <link rel="stylesheet" href="../css/welcome.css">
     <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/sidebar.css?v=1">
     <script src="../js/welcome.js" defer></script>
+    <link rel="stylesheet" href="../css/fitlife-appearance.css">
 </head>
 
 <body>
@@ -32,7 +35,7 @@
             </a>
 
             <a class="nav-item active"
-               href="welcome.html"
+               href="welcome.php"
                aria-current="page">
                 ◈ &nbsp; Workouts
             </a>
@@ -48,6 +51,7 @@
             <a class="nav-item" href="progress.php">
                 ▥ &nbsp; Progress
             </a>
+            <a class="nav-item" href="community.php">✦ &nbsp; Community</a>
         </nav>
 
         <div class="small-label second">
@@ -55,25 +59,16 @@
         </div>
 
         <nav>
-            <button class="nav-item" type="button"
-                    data-page="Profile">
+            <a class="nav-item" href="profile.php">
                 ♙ &nbsp; Profile
-            </button>
+            </a>
 
-            <button class="nav-item" type="button"
-                    data-page="Settings">
+            <a class="nav-item" href="settings.php">
                 ⚙ &nbsp; Settings
-            </button>
+            </a>
         </nav>
 
-        <div class="sidebar-bottom">
-            <div class="avatar">FL</div>
-
-            <div>
-                <strong>FitLife Member</strong>
-                <small>Personal account</small>
-            </div>
-        </div>
+        <?php require __DIR__ . '/../../includes/sidebar_identity.php'; ?>
 
     </aside>
 

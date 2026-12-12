@@ -1,15 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap");
 
 :root {
-    --bg: #100c1b;
-    --sidebar: #151020;
-    --card: #1e172d;
-    --card-light: #291e3d;
-    --purple: #a875f2;
-    --lavender: #c18aff;
-    --text: #f8f4ff;
-    --muted: #b9a8cf;
-    --border: #433153;
+    --bg: var(--fl-bg);
+    --sidebar: var(--fl-card);
+    --card: var(--fl-card);
+    --card-light: var(--fl-secondary);
+    --purple: var(--fl-primary);
+    --lavender: var(--fl-primary);
+    --text: var(--fl-text);
+    --muted: var(--fl-muted);
+    --border: var(--fl-border);
 }
 
 * {
@@ -38,10 +38,10 @@ button {
 
 /* Sidebar */
 .sidebar {
-    font-family: 'DM Sans', sans-serif;
+    font-family: "DM Sans", sans-serif;
     width: 238px;
-    background: #13101f;
-    border-right: 1px solid #302945;
+    background: var(--fl-card);
+    border-right: 1px solid var(--fl-border);
     padding: 31px 17px;
     display: flex;
     flex-direction: column;
@@ -55,19 +55,19 @@ button {
     font-family: Outfit, sans-serif;
     font-size: 28px;
     font-weight: 800;
-    color: white;
+    color: var(--fl-text);
     text-decoration: none;
     margin: 0 15px 52px;
 }
 
 .logo span {
-    color: #a679ff;
+    color: var(--fl-primary);
 }
 
 .small-label {
     font-size: 10px;
     letter-spacing: 2px;
-    color: #6f6787;
+    color: var(--fl-muted);
     font-weight: 800;
     margin: 0 14px 15px;
 }
@@ -82,7 +82,7 @@ button {
     text-align: left;
     border: 0;
     background: none;
-    color: #a8a1bc;
+    color: var(--fl-muted);
     padding: 14px 17px;
     margin: 4px 0;
     border-radius: 11px;
@@ -92,17 +92,17 @@ button {
 
 .nav-item:hover,
 .nav-item.active {
-    background: #30234c;
-    color: #d9c5ff;
+    background: var(--fl-secondary);
+    color: var(--fl-text);
 }
 
 .nav-item.active {
-    border-left: 3px solid #a679ff;
+    border-left: 3px solid var(--fl-primary);
 }
 
 .sidebar-bottom {
     margin-top: auto;
-    border-top: 1px solid #302945;
+    border-top: 1px solid var(--fl-border);
     padding-top: 22px;
     display: flex;
     align-items: center;
@@ -114,7 +114,7 @@ button {
     width: 38px;
     height: 38px;
     border-radius: 12px;
-    background: #6f4caa;
+    background: var(--fl-secondary);
     display: grid;
     place-items: center;
     font-weight: 800;
@@ -122,7 +122,7 @@ button {
 
 .sidebar-bottom small {
     display: block;
-    color: #9a93b2;
+    color: var(--fl-muted);
     margin-top: 4px;
 }
 
@@ -131,7 +131,7 @@ button {
 }
 
 .sidebar .nav-item {
-    font-family: 'DM Sans', sans-serif;
+    font-family: "DM Sans", sans-serif;
     font-size: 15px;
     font-weight: 600;
     text-decoration: none;
@@ -179,10 +179,8 @@ button {
 /* HERO */
 
 .hero {
-    background:
-            radial-gradient(circle at 85% 50%, #59327e, transparent 45%),
-            linear-gradient(110deg, #342047, #241830);
-    border: 1px solid #5b3b7c;
+    background: var(--fl-hero);
+    border: 1px solid var(--fl-border);
     border-radius: 23px;
     padding: 38px 45px;
     display: flex;
@@ -194,8 +192,8 @@ button {
 
 .pill {
     display: inline-block;
-    background: #58387a;
-    color: #e1bfff;
+    background: var(--fl-secondary);
+    color: var(--fl-text);
     border-radius: 25px;
     padding: 10px 15px;
     font-size: 11px;
@@ -209,16 +207,16 @@ button {
 }
 
 .hero p {
-    color: #d0bce7;
+    color: var(--fl-muted);
     max-width: 470px;
     line-height: 1.7;
 }
 
 .hero-decoration {
     font-size: 145px;
-    color: #c18aff;
+    color: var(--fl-primary);
     padding-right: 8%;
-    text-shadow: 0 0 55px #9c60f0;
+    text-shadow: 0 0 55px var(--fl-bg);
 }
 
 /* STATISTICS */
@@ -238,7 +236,7 @@ button {
 }
 
 .stat-card p {
-    color: #c4b3d8;
+    color: var(--fl-muted);
     font-size: 14px;
 }
 
@@ -278,7 +276,7 @@ button {
 
 .mode-card {
     background: var(--card-light);
-    border: 1px solid #543b70;
+    border: 1px solid var(--fl-border);
     border-radius: 20px;
     padding: 28px;
 }
@@ -306,8 +304,8 @@ button {
 .primary-btn {
     border: none;
     border-radius: 11px;
-    background: linear-gradient(100deg, #c18aff, #8c5be9);
-    color: #180d26;
+    background: var(--fl-primary);
+    color: var(--fl-on-primary);
     font-weight: bold;
     padding: 13px 20px;
 }
@@ -318,9 +316,9 @@ button {
 
 .secondary-btn,
 .icon-btn {
-    background: #3b2b52;
-    border: 1px solid #654983;
-    color: #f3e6ff;
+    background: var(--fl-secondary);
+    border: 1px solid var(--fl-border);
+    color: var(--fl-text);
     border-radius: 10px;
     padding: 12px 18px;
 }
@@ -372,7 +370,7 @@ button {
 
 .field label {
     display: block;
-    color: #ded0ec;
+    color: var(--fl-text);
     font-size: 14px;
     margin-bottom: 10px;
 }
@@ -380,12 +378,12 @@ button {
 .field input,
 .field select {
     width: 100%;
-    background: #140f21;
-    border: 1px solid #57406f;
-    color: white;
+    background: var(--fl-card);
+    border: 1px solid var(--fl-border);
+    color: var(--fl-text);
     border-radius: 10px;
     padding: 14px;
-    color-scheme: dark;
+    color-scheme: inherit;
 }
 
 .field input:focus,
@@ -418,8 +416,8 @@ button {
 }
 
 .workout-row {
-    background: #291e3d;
-    border: 1px solid #49345f;
+    background: var(--fl-secondary);
+    border: 1px solid var(--fl-border);
     border-radius: 13px;
     padding: 17px;
     display: flex;
@@ -437,11 +435,11 @@ button {
 .workout-icon {
     width: 44px;
     height: 44px;
-    background: #51346e;
+    background: var(--fl-secondary);
     border-radius: 11px;
     display: grid;
     place-items: center;
-    color: #e0baff;
+    color: var(--fl-primary);
     font-size: 23px;
 }
 
@@ -461,15 +459,15 @@ button {
 }
 
 .row-actions button {
-    background: #3e2c56;
-    border: 1px solid #694b88;
+    background: var(--fl-secondary);
+    border: 1px solid var(--fl-border);
     border-radius: 8px;
     padding: 9px 12px;
-    color: white;
+    color: var(--fl-text);
 }
 
 .row-actions button:hover {
-    background: #68458c;
+    background: var(--fl-secondary);
 }
 
 .completed-row {
@@ -491,8 +489,8 @@ button {
 }
 
 .calendar-day {
-    background: #291e3d;
-    border: 1px solid #49345f;
+    background: var(--fl-secondary);
+    border: 1px solid var(--fl-border);
     border-radius: 13px;
     min-height: 145px;
     padding: 12px 9px;
@@ -504,27 +502,27 @@ button {
 }
 
 .calendar-day:hover {
-    background: #302342;
-    border-color: #a978f5;
+    background: var(--fl-secondary);
+    border-color: var(--fl-border);
 }
 
 .calendar-day.selected-day {
-    border: 2px solid #b47aff;
-    background: #352447;
-    box-shadow: 0 0 12px rgba(180, 122, 255, .18);
+    border: 2px solid var(--fl-border);
+    background: var(--fl-secondary);
+    box-shadow: var(--fl-shadow);
 }
 
 .calendar-day.selected-day .day-number {
-    color: #d6b0ff;
+    color: var(--fl-primary);
 }
 
 .calendar-day:focus-visible {
-    outline: 2px solid #d6b0ff;
+    outline: 2px solid var(--fl-primary);
     outline-offset: 3px;
 }
 
 .day-name {
-    color: #c7b4dc;
+    color: var(--fl-muted);
     font-size: 12px;
 }
 
@@ -535,8 +533,8 @@ button {
 }
 
 .calendar-event {
-    background: #65418b;
-    color: white;
+    background: var(--fl-secondary);
+    color: var(--fl-text);
     padding: 8px;
     border-radius: 7px;
     font-size: 11px;
@@ -552,7 +550,7 @@ button {
     text-align: center;
     color: var(--muted);
     padding: 25px;
-    border: 1px dashed #61477d;
+    border: 1px dashed var(--fl-border);
     border-radius: 12px;
 }
 
@@ -562,12 +560,12 @@ button {
     position: fixed;
     bottom: 25px;
     right: 25px;
-    background: #69458d;
-    color: white;
+    background: var(--fl-secondary);
+    color: var(--fl-text);
     border: 1px solid var(--lavender);
     border-radius: 12px;
     padding: 15px 22px;
-    box-shadow: 0 10px 30px #0008;
+    box-shadow: var(--fl-shadow);
     z-index: 10000;
     opacity: 0;
     pointer-events: none;
@@ -587,7 +585,7 @@ button {
     display: flex;
     justify-content: center;
     align-items: center;
-    background: rgba(8, 5, 18, 0.78);
+    background: color-mix(in srgb, var(--fl-card) 78%, transparent);
     backdrop-filter: blur(6px);
     padding: 20px;
 }
@@ -601,10 +599,10 @@ button {
     max-width: 430px;
     padding: 38px 30px;
     text-align: center;
-    background: #251936;
-    border: 1px solid #67458a;
+    background: var(--fl-card);
+    border: 1px solid var(--fl-border);
     border-radius: 22px;
-    box-shadow: 0 20px 65px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--fl-shadow);
     animation: deleteModalAppear 0.25s ease;
 }
 
@@ -616,21 +614,21 @@ button {
     align-items: center;
     margin: 0 auto 20px;
     border-radius: 50%;
-    background: #432655;
-    color: #e2a8ff;
+    background: var(--fl-secondary);
+    color: var(--fl-primary);
     font-size: 34px;
 }
 
 .delete-modal-box h2 {
     margin: 0 0 14px;
-    color: white;
+    color: var(--fl-text);
     font-size: 27px;
     font-weight: 700;
 }
 
 .delete-modal-box p {
     margin: 0 0 28px;
-    color: #c9b8d9;
+    color: var(--fl-muted);
     font-size: 15px;
     line-height: 1.8;
 }
@@ -653,22 +651,22 @@ button {
 }
 
 .delete-cancel-btn {
-    background: #3b2b50;
-    color: white;
+    background: var(--fl-secondary);
+    color: var(--fl-text);
 }
 
 .delete-cancel-btn:hover {
-    background: #503b68;
+    background: var(--fl-secondary);
 }
 
 .delete-confirm-btn {
-    background: linear-gradient(135deg, #bd83f8, #9254e8);
-    color: #160d22;
+    background: linear-gradient(135deg, var(--fl-soft-highlight), var(--fl-soft-highlight));
+    color: var(--fl-text);
 }
 
 .delete-confirm-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(170, 110, 245, 0.35);
+    box-shadow: var(--fl-shadow);
 }
 
 @keyframes deleteModalAppear {

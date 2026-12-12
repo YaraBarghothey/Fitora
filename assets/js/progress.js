@@ -11,14 +11,9 @@ const TYPES = [
     "Indoor Cycling"
 ];
 
-const COLORS = [
-    "#c18aff",
-    "#8d6be8",
-    "#e3a0e8",
-    "#6e92df",
-    "#c9a76c",
-    "#81c9b3"
-];
+const chartSeries = ["primary", "accent", "info", "warning", "success", "error"];
+const chartColor = token => getComputedStyle(document.documentElement)
+    .getPropertyValue("--fl-" + token).trim();
 
 let workouts = [];
 let meals = [];
@@ -234,23 +229,23 @@ function chartOptions(maxTicks) {
         plugins: {
             legend: {
                 labels: {
-                    color: "#e8daf5"
+                    color: chartColor("text")
                 }
             }
         },
         scales: {
             x: {
-                ticks: { color: "#b9a8cf" },
-                grid: { color: "#342746" }
+                ticks: { color: chartColor("muted") },
+                grid: { color: chartColor("border") }
             },
             y: {
                 beginAtZero: true,
                 ticks: {
-                    color: "#b9a8cf",
+                    color: chartColor("muted"),
                     precision: 0,
                     maxTicksLimit: maxTicks || 6
                 },
-                grid: { color: "#342746" }
+                grid: { color: chartColor("border") }
             }
         }
     };
@@ -357,7 +352,7 @@ function renderCharts() {
             datasets: [{
                 label: "Completed Workouts",
                 data: buckets.map(b => itemsInBucket(done, b).length),
-                backgroundColor: "#a875f2",
+                backgroundColor: chartColor("primary"),
                 borderRadius: 9,
                 maxBarThickness: 58
             }]
@@ -383,9 +378,9 @@ function renderCharts() {
             datasets: [{
                 data: hasData ? counts : [1],
                 backgroundColor: hasData
-                    ? types.map((_, i) => COLORS[i % COLORS.length])
-                    : ["#49345f"],
-                borderColor: "#1e172d",
+                    ? types.map((_, i) => chartColor(chartSeries[i % chartSeries.length]))
+                    : [chartColor("secondary")],
+                borderColor: chartColor("card"),
                 borderWidth: 3
             }]
         },
@@ -396,7 +391,7 @@ function renderCharts() {
             plugins: {
                 legend: {
                     position: "bottom",
-                    labels: { color: "#e8daf5" }
+                    labels: { color: chartColor("text") }
                 },
                 tooltip: { enabled: hasData }
             }
@@ -415,12 +410,12 @@ function renderCharts() {
                         0
                     )
                 ),
-                borderColor: "#c18aff",
-                backgroundColor: "rgba(193,138,255,.15)",
+                borderColor: chartColor("primary"),
+                backgroundColor: chartColor("primary") + "26",
                 fill: true,
                 tension: 0.35,
                 pointRadius: 5,
-                pointBackgroundColor: "#c18aff"
+                pointBackgroundColor: chartColor("primary")
             }]
         },
         options: chartOptions()
@@ -612,7 +607,7 @@ function renderNutrition() {
                 data: buckets.map(b =>
                     itemsInBucket(meals, b).length
                 ),
-                backgroundColor: "#8d6be8",
+                backgroundColor: chartColor("primary"),
                 borderRadius: 8
             }]
         },
@@ -938,6 +933,11 @@ $("printReport").addEventListener("click", () => {
 
 window.addEventListener("pageshow", event => {
     if (event.persisted) loadData();
+});
+
+window.addEventListener("fitlife:themechange", () => {
+    renderCharts();
+    renderNutrition();
 });
 
 renderAll();

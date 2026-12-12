@@ -1,0 +1,70 @@
+.favorite-workout-button,
+.favorite-workout-actions button {
+    padding: .45rem .7rem;
+    border: 1px solid var(--fl-border, #513B66);
+    border-radius: var(--fl-control, 10px);
+    background: var(--fl-secondary, #352544);
+    color: var(--fl-primary, #C19AFF);
+    cursor: pointer;
+    font: inherit;
+}
+.favorite-workout-button { display: block; margin-top: .7rem; }
+.favorite-workout-button:hover,
+.favorite-workout-actions button:hover { border-color: var(--fl-primary, #C19AFF); }
+.favorite-workout-button[aria-pressed="true"],
+.favorite-workout-actions button[type="submit"] {
+    background: var(--fl-primary, #A77BFF);
+    color: var(--fl-on-primary, #100D18);
+}
+.favorite-workout-button:disabled,
+.favorite-workout-actions button:disabled { opacity: .65; cursor: not-allowed; }
+.favorite-workout-card #favoriteWorkoutName { overflow-wrap: anywhere; }
+.favorite-workout-card details { margin-top: .65rem; }
+.favorite-workout-card summary {
+    color: var(--fl-primary, #C19AFF);
+    cursor: pointer;
+}
+.favorite-workout-card form { display: grid; gap: .4rem; margin-block: .55rem; }
+.favorite-workout-card input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: .45rem;
+}
+.favorite-workout-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.favorite-workout-card details > a { color: var(--fl-primary, #C19AFF); }
+.favorite-workout-status { color: var(--fl-muted, #C5B7D2); }
+.favorite-workout-status:empty { display: none; }
+
+
+#favoriteWorkoutList {
+    display: grid;
+    gap: .4rem;
+    padding: 0;
+    margin: .55rem 0;
+    list-style: none;
+}
+#favoriteWorkoutList:empty { display: none; }
+#favoriteWorkoutList li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+#favoriteWorkoutList li span {
+    display: inline;
+    width: auto;
+    height: auto;
+    background: transparent;
+    color: inherit;
+    overflow-wrap: anywhere;
+}
+#favoriteWorkoutList button {
+    padding: .25rem .45rem;
+    border: 1px solid var(--fl-border, #513B66);
+    border-radius: var(--fl-control, 10px);
+    background: var(--fl-secondary, #352544);
+    color: var(--fl-primary, #C19AFF);
+    cursor: pointer;
+}

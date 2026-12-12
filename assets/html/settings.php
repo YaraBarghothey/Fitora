@@ -167,14 +167,17 @@ function logoutSettingsSession(): void
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../js/fitlife-appearance.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="settings-csrf" content="<?= htmlspecialchars($settingsCsrf, ENT_QUOTES, 'UTF-8') ?>">
     <script type="application/json" id="settingsData"><?= json_encode($preferences) ?></script>
     <title>FitLife | Settings</title>
-    <link rel="stylesheet" href="../css/settings.css?v=account-sidebar">
+    <link rel="stylesheet" href="../css/settings.css?v=account-avatar">
     <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/sidebar.css?v=1">
     <script src="../js/settings.js?v=database" defer></script>
+    <link rel="stylesheet" href="../css/fitlife-appearance.css">
 </head>
 <body>
 
@@ -191,6 +194,7 @@ function logoutSettingsSession(): void
             <a class="nav-item" href="schedule.php">▦ &nbsp; Schedule</a>
             <a class="nav-item" href="nutrition.php">♡ &nbsp; Nutrition</a>
             <a class="nav-item" href="progress.php">▥ &nbsp; Progress</a>
+            <a class="nav-item" href="community.php">✦ &nbsp; Community</a>
         </nav>
 
         <div class="small-label second">ACCOUNT</div>
@@ -232,7 +236,13 @@ function logoutSettingsSession(): void
 
         <!-- ACCOUNT BANNER -->
         <section class="settings-banner">
-            <div class="banner-icon">✦</div>
+            <div class="banner-icon">
+                <?php if ($avatarUrl): ?>
+                    <img src="<?= htmlspecialchars($avatarUrl, ENT_QUOTES, 'UTF-8') ?>" alt="Profile picture">
+                <?php else: ?>
+                    <span aria-hidden="true">✦</span>
+                <?php endif; ?>
+            </div>
             <div class="banner-text">
                 <span class="member-label">FITLIFE ACCOUNT</span>
                 <h2>Make FitLife yours.</h2>

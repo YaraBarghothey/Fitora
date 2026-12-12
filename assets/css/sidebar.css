@@ -1,0 +1,201 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap");
+
+body .app > aside.sidebar[class] {
+    box-sizing: border-box;
+    position: sticky;
+    inset: 0 auto auto;
+    align-self: flex-start;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 0;
+    overflow: visible;
+    width: 238px;
+    min-width: 0;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    max-height: none;
+    padding: 31px 17px;
+    border: 0;
+    border-right: 1px solid var(--fl-border);
+    background: var(--fl-card);
+    color: var(--fl-text);
+    font: 400 16px/normal "DM Sans", sans-serif;
+    text-align: left;
+}
+
+body .app > aside.sidebar[class] > .logo {
+    display: block;
+    flex-shrink: 0;
+    margin: 0 15px 52px;
+    padding: 0;
+    color: var(--fl-text);
+    font: 800 28px/normal Outfit, sans-serif;
+    text-decoration: none;
+}
+
+body .app > aside.sidebar[class] > .logo span {
+    color: var(--fl-primary);
+}
+
+body .app > aside.sidebar[class] > .small-label {
+    flex-shrink: 0;
+    margin: 0 14px 15px;
+    padding: 0;
+    color: var(--fl-muted);
+    font: 800 10px/normal "DM Sans", sans-serif;
+    letter-spacing: 2px;
+}
+
+body .app > aside.sidebar[class] > .small-label.second {
+    margin-top: 35px;
+}
+
+body .app > aside.sidebar[class] > nav {
+    display: block;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+}
+
+body .app > aside.sidebar[class] > nav > .nav-item {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 0;
+    margin: 4px 0;
+    padding: 14px 17px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--fl-muted);
+    font: 600 15px/normal "DM Sans", sans-serif;
+    text-align: left;
+    text-decoration: none;
+}
+
+body .app > aside.sidebar[class] > nav > .nav-item:hover,
+body .app > aside.sidebar[class] > nav > .nav-item.active {
+    background: var(--fl-primary);
+    color: var(--fl-text);
+}
+
+body .app > aside.sidebar[class] > nav > .nav-item.active {
+    border-left: 3px solid var(--fl-primary);
+}
+
+body .app > aside.sidebar[class] > .sidebar-bottom {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 11px;
+    margin: auto 0 0;
+    padding: 22px 0 0;
+    border: 0;
+    border-top: 1px solid var(--fl-border);
+    color: var(--fl-text);
+    font: 400 12px/normal "DM Sans", sans-serif;
+}
+
+body .app > aside.sidebar[class] > .sidebar-bottom .avatar {
+    display: grid;
+    flex: 0 0 38px;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--fl-primary);
+    font: 800 12px/normal "DM Sans", sans-serif;
+}
+
+body .app > aside.sidebar[class] > .sidebar-bottom .avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}
+
+body .app > aside.sidebar[class] > .sidebar-bottom strong {
+    color: var(--fl-text);
+    font: 700 12px/normal "DM Sans", sans-serif;
+    overflow-wrap: anywhere;
+}
+
+body .app > aside.sidebar[class] > .sidebar-bottom small {
+    display: block;
+    margin: 4px 0 0;
+    color: var(--fl-muted);
+    font: 400 10px/normal "DM Sans", sans-serif;
+}
+
+/* The training sidebar uses the same footer as the other tabs. */
+body .app > aside.sidebar[class] > .sidebar-note {
+    display: none;
+}
+
+@media (max-height: 755px) and (min-width: 761px) {
+    body .app > aside.sidebar[class] { padding-block: clamp(10px, 3vh, 25px); }
+    body .app > aside.sidebar[class] > .logo { margin-bottom: clamp(12px, 4vh, 28px); }
+    body .app > aside.sidebar[class] > .small-label { margin-bottom: 8px; }
+    body .app > aside.sidebar[class] > .small-label.second { margin-top: clamp(8px, 2.5vh, 18px); }
+    body .app > aside.sidebar[class] > nav > .nav-item {
+        margin-block: 2px;
+        padding-block: clamp(4px, calc(2.5vh - 7px), 13px);
+    }
+    body .app > aside.sidebar[class] > .sidebar-bottom { padding-top: clamp(8px, 2vh, 16px); }
+}
+
+@media (max-height: 470px) and (min-width: 761px) {
+    body .app > aside.sidebar[class] {
+        position: static;
+        height: auto;
+    }
+}
+
+@media (max-width: 1050px) {
+    body .app > aside.sidebar[class] {
+        width: 190px;
+    }
+}
+
+@media (max-width: 760px) {
+    body .app:has(> aside.sidebar) {
+        display: block;
+    }
+
+    body .app > aside.sidebar[class] {
+        position: static;
+        width: 100%;
+        height: auto;
+        padding: 13px;
+    }
+
+    body .app > aside.sidebar[class] > .logo {
+        margin: 0 0 12px;
+    }
+
+    body .app > aside.sidebar[class] > nav {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    body .app > aside.sidebar[class] > nav > .nav-item {
+        width: auto;
+        white-space: nowrap;
+    }
+
+    body .app > aside.sidebar[class] > .small-label,
+    body .app > aside.sidebar[class] > .sidebar-bottom {
+        display: none;
+    }
+}

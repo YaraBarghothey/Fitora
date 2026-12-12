@@ -251,9 +251,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // PERSONAL INFORMATION
 
+    function updateEmailPasswordField() {
+        const changed = $("email").value.trim().toLowerCase() !== profile.email.toLowerCase();
+        $("emailPasswordField").hidden = !changed;
+        $("emailCurrentPassword").required = changed;
+        if (!changed) $("emailCurrentPassword").value = "";
+    }
+
+    $("email").addEventListener("input", updateEmailPasswordField);
+
     $("editInfoBtn").addEventListener("click", () => {
         $("fullName").value = profile.fullName;
         $("email").value = profile.email;
+        updateEmailPasswordField();
         $("age").value = profile.age;
         setProfileOption("fitnessLevel", profile.fitnessLevel);
 
@@ -267,11 +277,13 @@ document.addEventListener("DOMContentLoaded", () => {
             action: "personal",
             fullName: $("fullName").value.trim(),
             email: $("email").value.trim(),
+            currentPassword: $("emailCurrentPassword").value,
             age: $("age").value === "" ? null : Number($("age").value),
             fitnessLevel: $("fitnessLevel").value
         };
 
         if (await saveProfile(change, event.submitter || event.target.querySelector('[type="submit"]'))) {
+            $("emailCurrentPassword").value = "";
             closeModal();
             showToast("Profile changes saved.");
         }
@@ -332,32 +344,49 @@ document.addEventListener("DOMContentLoaded", () => {
             });
     }
 
+    const favoriteChoiceGrid = $("favoriteChoiceGrid");
+    const defaultFavoriteChoices = new Set(
+        [...favoriteChoiceGrid.querySelectorAll("[data-favorite]")].map(button => button.dataset.favorite)
+    );
+    let previousFavorites = [];
+
     $("manageFavoritesBtn").addEventListener("click", () => {
-        draftFavorites = [...profile.favorites];
+        previousFavorites = [...profile.favorites];
+        draftFavorites = [...previousFavorites];
+        favoriteChoiceGrid.querySelectorAll("[data-saved-favorite]").forEach(button => button.remove());
+        for (const name of draftFavorites) {
+            if (defaultFavoriteChoices.has(name)) continue;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "favorite-choice";
+            button.dataset.favorite = name;
+            button.dataset.savedFavorite = "";
+            const title = document.createElement("strong");
+            title.textContent = name;
+            const heart = document.createElement("span");
+            heart.className = "heart";
+            heart.setAttribute("aria-hidden", "true");
+            button.append(title, heart);
+            favoriteChoiceGrid.append(button);
+        }
         updateFavoriteChoices();
         openModal("favoritesModal");
     });
 
-    document.querySelectorAll(".favorite-choice")
-        .forEach((button) => {
-
-            button.addEventListener("click", () => {
-                const name = button.dataset.favorite;
-
-                if (draftFavorites.includes(name)) {
-                    draftFavorites = draftFavorites.filter(
-                        item => item !== name
-                    );
-                } else {
-                    draftFavorites.push(name);
-                }
-
-                updateFavoriteChoices();
-            });
-        });
+    favoriteChoiceGrid.addEventListener("click", event => {
+        const button = event.target.closest(".favorite-choice");
+        if (!button) return;
+        const name = button.dataset.favorite;
+        if (draftFavorites.includes(name)) {
+            draftFavorites = draftFavorites.filter(item => item !== name);
+        } else {
+            draftFavorites.push(name);
+        }
+        updateFavoriteChoices();
+    });
 
     $("saveFavoritesBtn").addEventListener("click", async event => {
-        const change = { action: "favorites", favorites: draftFavorites };
+        const change = { action: "favorites", favorites: draftFavorites, previousFavorites };
         if (await saveProfile(change, event.currentTarget)) {
             closeModal();
             showToast("Favorite workouts updated!");

@@ -1,13 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap");
 
 :root {
-    --bg: #0d0b17;
-    --sidebar: #13101f;
-    --card: #1a162b;
-    --line: #302945;
-    --text: #f5f2ff;
-    --muted: #9a93b2;
-    --accent: #a679ff;
+    --bg: var(--fl-bg);
+    --sidebar: var(--fl-card);
+    --card: var(--fl-card);
+    --line: var(--fl-border);
+    --text: var(--fl-text);
+    --muted: var(--fl-muted);
+    --accent: var(--fl-primary);
 }
 
 * {
@@ -18,7 +18,7 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: 'DM Sans', sans-serif;
+    font-family: "DM Sans", sans-serif;
 }
 
 button {
@@ -27,7 +27,7 @@ button {
 }
 
 button:focus-visible {
-    outline: 2px solid #cbb2ff;
+    outline: 2px solid var(--fl-primary);
     outline-offset: 3px;
 }
 
@@ -55,7 +55,7 @@ button:focus-visible {
     font-family: Outfit, sans-serif;
     font-size: 28px;
     font-weight: 800;
-    color: white;
+    color: var(--fl-text);
     text-decoration: none;
     margin: 0 15px 52px;
 }
@@ -67,7 +67,7 @@ button:focus-visible {
 .small-label {
     font-size: 10px;
     letter-spacing: 2px;
-    color: #6f6787;
+    color: var(--fl-muted);
     font-weight: 800;
     margin: 0 14px 15px;
 }
@@ -82,7 +82,7 @@ button:focus-visible {
     text-align: left;
     border: 0;
     background: none;
-    color: #a8a1bc;
+    color: var(--fl-muted);
     padding: 14px 17px;
     margin: 4px 0;
     border-radius: 11px;
@@ -92,8 +92,8 @@ button:focus-visible {
 
 .nav-item:hover,
 .nav-item.active {
-    background: #30234c;
-    color: #d9c5ff;
+    background: var(--fl-secondary);
+    color: var(--fl-text);
 }
 
 .nav-item.active {
@@ -114,7 +114,7 @@ button:focus-visible {
     width: 38px;
     height: 38px;
     border-radius: 12px;
-    background: #6f4caa;
+    background: var(--fl-secondary);
     display: grid;
     place-items: center;
     font-weight: 800;
@@ -180,19 +180,17 @@ header p,
 
 .outline,
 .secondary {
-    background: #29213d;
-    border: 1px solid #47365f;
-    color: #eee1ff;
+    background: var(--fl-secondary);
+    border: 1px solid var(--fl-border);
+    color: var(--fl-text);
     padding: 11px 15px;
     border-radius: 10px;
 }
 
 /* Hero section */
 .hero {
-    background:
-            radial-gradient(circle at 80% 50%, #5b3192 0, transparent 35%),
-            linear-gradient(110deg, #30204d, #211532 75%);
-    border: 1px solid #50326e;
+    background: var(--fl-hero);
+    border: 1px solid var(--fl-border);
     border-radius: 19px;
     display: flex;
     justify-content: space-between;
@@ -203,8 +201,8 @@ header p,
 
 .pill {
     display: inline-block;
-    color: #d5baff;
-    background: #4c336d;
+    color: var(--fl-primary);
+    background: var(--fl-secondary);
     padding: 7px 11px;
     border-radius: 20px;
     font-size: 10px;
@@ -220,21 +218,21 @@ header p,
 
 .hero h2 em {
     font-style: normal;
-    color: #c59cff;
+    color: var(--fl-primary);
 }
 
 .hero p {
-    color: #bfb2d1;
+    color: var(--fl-muted);
     font-size: 13px;
     max-width: 350px;
     line-height: 1.6;
 }
 
 .primary {
-    background: linear-gradient(135deg, #bd8bff, #8050e5);
+    background: var(--fl-primary);
     border: 0;
     border-radius: 10px;
-    color: #160c27;
+    color: var(--fl-on-primary);
     font-weight: 800;
     padding: 12px 18px;
     margin-top: 10px;
@@ -254,7 +252,7 @@ header p,
 
 .orbit {
     position: absolute;
-    border: 1px solid #a875ff55;
+    border: 1px solid color-mix(in srgb, var(--fl-border) 33%, transparent);
     border-radius: 50%;
     width: 230px;
     height: 230px;
@@ -263,23 +261,23 @@ header p,
 .o2 {
     width: 170px;
     height: 170px;
-    background: #8c4fdf18;
+    background: color-mix(in srgb, var(--fl-secondary) 9%, transparent);
 }
 
 .hero-symbol {
     font-size: 115px;
-    color: #bf95ff;
-    text-shadow: 0 0 50px #b17aff;
+    color: var(--fl-primary);
+    text-shadow: 0 0 50px var(--fl-bg);
     transform: rotate(-12deg);
 }
 
 .floating {
     position: absolute;
-    background: #261b3c;
-    border: 1px solid #7049a3;
+    background: var(--fl-secondary);
+    border: 1px solid var(--fl-border);
     border-radius: 9px;
     padding: 10px;
-    color: #d8c4ff;
+    color: var(--fl-text);
     font-size: 10px;
     font-weight: 800;
 }
@@ -317,7 +315,7 @@ header p,
 }
 
 .stat-head {
-    color: #b9b1cd;
+    color: var(--fl-muted);
     font-size: 12px;
     display: flex;
     justify-content: space-between;
@@ -350,18 +348,18 @@ header p,
     position: absolute;
     bottom: 12px;
     right: 17px;
-    color: #b17cff;
+    color: var(--fl-primary);
     letter-spacing: 3px;
     font-size: 18px;
 }
 
 .mini-line.violet {
-    color: #ee8dc9;
+    color: var(--fl-primary);
 }
 
 .progress {
     height: 7px;
-    background: #3b3152;
+    background: var(--fl-primary);
     border-radius: 10px;
     margin-top: 17px;
     overflow: hidden;
@@ -370,7 +368,7 @@ header p,
 .progress div {
     height: 100%;
     width: 60%;
-    background: linear-gradient(90deg, #9c6af5, #e29bff);
+    background: linear-gradient(90deg, var(--fl-soft-highlight), var(--fl-soft-highlight));
     transition: width .3s;
 }
 
@@ -400,8 +398,8 @@ header p,
 
 .tag {
     font-size: 10px;
-    color: #c6a4ff;
-    background: #302345;
+    color: var(--fl-primary);
+    background: var(--fl-secondary);
     padding: 8px 10px;
     border-radius: 8px;
     white-space: nowrap;
@@ -435,14 +433,14 @@ header p,
     display: flex;
     align-items: end;
     border-radius: 8px;
-    background: #28213b;
+    background: var(--fl-secondary);
     overflow: hidden;
 }
 
 .bar-fill {
     width: 100%;
     border-radius: 8px 8px 0 0;
-    background: linear-gradient(0deg, #6f42c4, #bd90ff);
+    background: linear-gradient(0deg, var(--fl-soft-highlight), var(--fl-soft-highlight));
     min-height: 3px;
 }
 
@@ -451,7 +449,7 @@ header p,
     height: 163px;
     width: 163px;
     border-radius: 50%;
-    background: conic-gradient(#b07cf5 60%, #352b4d 0);
+    background: conic-gradient(var(--fl-soft-highlight) 60%, var(--fl-card) 0);
     display: grid;
     place-items: center;
     margin: 17px auto;
@@ -493,7 +491,7 @@ header p,
 .text-button {
     background: none;
     border: 0;
-    color: #b892ff;
+    color: var(--fl-primary);
     font-weight: 700;
     font-size: 12px;
 }
@@ -511,14 +509,14 @@ header p,
     text-align: left;
     gap: 14px;
     padding: 11px;
-    border: 1px solid #332b48;
-    background: #241d35;
+    border: 1px solid var(--fl-border);
+    background: var(--fl-card);
     border-radius: 12px;
     color: var(--text);
 }
 
 .workout-card:hover {
-    border-color: #a679ff;
+    border-color: var(--fl-border);
 }
 
 .workout-icon {
@@ -531,18 +529,18 @@ header p,
 }
 
 .purple {
-    background: #4a2f78;
-    color: #c5a2ff;
+    background: var(--fl-secondary);
+    color: var(--fl-primary);
 }
 
 .pink {
-    background: #613050;
-    color: #ffa2cf;
+    background: var(--fl-secondary);
+    color: var(--fl-primary);
 }
 
 .blue {
-    background: #284967;
-    color: #99d8ff;
+    background: color-mix(in srgb, var(--fl-info) 18%, var(--fl-card));
+    color: var(--fl-primary);
 }
 
 .workout-card span:nth-child(2) {
@@ -564,7 +562,7 @@ header p,
 }
 
 .workout-card b {
-    color: #b88cff;
+    color: var(--fl-primary);
 }
 
 /* Schedule */
@@ -577,8 +575,8 @@ header p,
 }
 
 .schedule-row > span {
-    background: #35284e;
-    color: #cfb0ff;
+    background: var(--fl-secondary);
+    color: var(--fl-primary);
     border-radius: 9px;
     padding: 12px 9px;
     font-weight: 800;
@@ -591,7 +589,7 @@ header p,
 
 .schedule-row i {
     font-size: 10px;
-    color: #a8e0cc;
+    color: var(--fl-muted);
     font-style: normal;
 }
 
@@ -599,7 +597,7 @@ footer {
     padding: 25px;
     text-align: center;
     font-size: 11px;
-    color: #716a85;
+    color: var(--fl-muted);
 }
 
 /* Toast notifications */
@@ -607,9 +605,9 @@ footer {
     position: fixed;
     bottom: 20px;
     right: 20px;
-    background: #432d65;
-    color: white;
-    border: 1px solid #a57aff;
+    background: var(--fl-secondary);
+    color: var(--fl-text);
+    border: 1px solid var(--fl-border);
     border-radius: 12px;
     padding: 14px 20px;
     display: none;
@@ -622,9 +620,9 @@ footer {
 
 /* Workout dialog */
 dialog {
-    background: #20182f;
-    color: white;
-    border: 1px solid #7e5eaa;
+    background: var(--fl-card);
+    color: var(--fl-text);
+    border: 1px solid var(--fl-border);
     border-radius: 18px;
     padding: 26px;
     max-width: 400px;
@@ -632,11 +630,11 @@ dialog {
 }
 
 dialog::backdrop {
-    background: #080511bd;
+    background: var(--fl-overlay);
 }
 
 dialog p {
-    color: #b6aaca;
+    color: var(--fl-muted);
 }
 
 .timer {
@@ -747,21 +745,21 @@ dialog p {
 /* Normal sidebar links */
 .sidebar a.nav-item,
 .sidebar a.nav-item:visited {
-    color: #a8a1bc;
+    color: var(--fl-muted);
 }
 
 /* Hover effect */
 .sidebar a.nav-item:hover {
-    background: #30234c;
-    color: #d9c5ff;
+    background: var(--fl-primary);
+    color: var(--fl-text);
 }
 
 /* Active page */
 .sidebar a.nav-item.active,
 .sidebar a.nav-item.active:visited,
 .sidebar a.nav-item.active:hover {
-    background: #30234c;
-    color: #d9c5ff;
+    background: var(--fl-primary);
+    color: var(--fl-text);
     border-left: 3px solid var(--accent);
 }
 
@@ -779,7 +777,7 @@ a.text-button:active {
 .sidebar .nav-item,
 .sidebar a.nav-item,
 .sidebar button.nav-item {
-    font-family: 'DM Sans', sans-serif !important;
+    font-family: "DM Sans", sans-serif !important;
     font-size: 15px !important;
     font-weight: 600 !important;
     text-decoration: none !important;
@@ -787,8 +785,8 @@ a.text-button:active {
 
 /* Keep selected page purple */
 .sidebar .nav-item.active {
-    background: #30234c;
-    color: #d9c5ff;
+    background: var(--fl-primary);
+    color: var(--fl-text);
     border-left: 3px solid var(--accent);
 }
 

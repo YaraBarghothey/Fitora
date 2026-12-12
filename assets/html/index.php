@@ -1,9 +1,23 @@
-<?php require_once __DIR__ . '/../../includes/dashboard_data.php'; ?>
+<?php
+$dashboard = [
+        'monthWorkouts' => 0,
+        'weekMinutes' => 0,
+        'weekWorkouts' => 0,
+        'weeklyTarget' => 3,
+        'dailyMinutes' => array_fill(0, 7, 0),
+        'workoutSaved' => false,
+];
+$upcomingWorkouts = [];
+$workoutToken = '';
+
+require_once __DIR__ . '/../../includes/dashboard_data.php';
+?>
 
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+    <script src="../js/fitlife-appearance.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
@@ -17,9 +31,40 @@
     <?php if (is_file(__DIR__ . '/../css/layout.css')): ?>
         <link rel="stylesheet" href="../css/layout.css">
     <?php endif; ?>
+    <link rel="stylesheet" href="../css/sidebar.css?v=1">
 
     <script id="dashboardData" type="application/json"><?= json_encode($dashboard) ?></script>
     <script src="../js/script.js" defer></script>
+    <script src="../js/dashboard-notifications.js" defer></script>
+    <style>
+        .dashboard-notification-widget { position: relative; }
+        .dashboard-notification-widget [hidden] { display: none; }
+        #dashboardNotificationCount {
+            margin-inline-start: .3rem;
+            padding: .1rem .4rem;
+            border-radius: 999px;
+            background: var(--fl-primary);
+            color: var(--fl-on-primary);
+        }
+        #dashboardNotifications {
+            position: absolute;
+            z-index: 5;
+            inset-inline-end: 0;
+            top: calc(100% + .5rem);
+            width: min(18rem, calc(100vw - 2rem));
+            max-height: 18rem;
+            overflow: auto;
+            padding: .85rem;
+            border: 1px solid var(--fl-border);
+            border-radius: .75rem;
+            background: var(--fl-card);
+            color: var(--fl-text);
+            box-shadow: var(--fl-shadow);
+        }
+        #dashboardNotifications a { display: block; margin-top: .45rem; color: var(--fl-primary); overflow-wrap: anywhere; }
+        #dashboardNotificationEntries { margin: .45rem 0; }
+    </style>
+    <link rel="stylesheet" href="../css/fitlife-appearance.css">
 </head>
 
 <body>
@@ -62,6 +107,7 @@
                 ▥ &nbsp; Progress
             </a>
 
+            <a class="nav-item" href="community.php">✦ &nbsp; Community</a>
         </nav>
 
         <div class="small-label second">ACCOUNT</div>
@@ -74,24 +120,13 @@
             </a>
 
             <!-- SETTINGS -->
-            <button class="nav-item"
-                    type="button"
-                    data-page="Settings">
+            <a class="nav-item" href="settings.php">
                 ⚙ &nbsp; Settings
-            </button>
+            </a>
 
         </nav>
 
-        <div class="sidebar-bottom">
-
-            <div class="avatar">FL</div>
-
-            <div>
-                <strong><?= e($_SESSION['full_name'] ?? 'FitLife Member') ?></strong>
-                <small>Personal account</small>
-            </div>
-
-        </div>
+        <?php require __DIR__ . '/../../includes/sidebar_identity.php'; ?>
 
     </aside>
 
@@ -126,11 +161,18 @@
 
                 <span id="today"></span>
 
-                <button class="outline"
-                        type="button"
-                        id="notifyBtn">
-                    ♧ Notifications
-                </button>
+                <div class="dashboard-notification-widget">
+                    <button class="outline" type="button" id="notifyBtn"
+                            aria-controls="dashboardNotifications" aria-expanded="false">
+                        ♧ Notifications
+                        <span id="dashboardNotificationCount" aria-live="polite" hidden></span>
+                    </button>
+                    <section id="dashboardNotifications" aria-label="Message notifications" hidden>
+                        <strong>Messages</strong>
+                        <div id="dashboardNotificationEntries">Loading notifications…</div>
+                        <a href="community.php?chat=1">Open chats →</a>
+                    </section>
+                </div>
 
             </div>
 
@@ -450,9 +492,18 @@
                     <?php else: ?>
                         <?php foreach ($upcomingWorkouts as $workout): ?>
                             <?php
-                            $time = new DateTimeImmutable(
-                                    $workout['workout_date'] . ' ' . $workout['workout_time']
+                            $scheduledTime = (string) $workout['workout_time'];
+                            if (strlen($scheduledTime) === 5) {
+                                $scheduledTime .= ':00';
+                            }
+                            $time = DateTimeImmutable::createFromFormat(
+                                    '!Y-m-d H:i:s',
+                                    $workout['workout_date'] . ' ' . $scheduledTime
                             );
+                            $dateErrors = DateTimeImmutable::getLastErrors();
+                            if ($time === false || ($dateErrors && $dateErrors['warning_count'] > 0)) {
+                                continue;
+                            }
                             ?>
                             <div class="schedule-row">
                                 <span><?= e(strtoupper($time->format('D'))) ?></span>
@@ -480,7 +531,7 @@
         <!-- FOOTER -->
 
         <footer>
-            FITLIFE © 2026 · Progress at your own pace.
+            Fit<span>Life</span> © 2026 · Progress at your own pace.
         </footer>
 
     </main>

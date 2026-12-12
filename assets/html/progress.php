@@ -259,18 +259,31 @@ function ensureProgressAchievements(PDO $pdo, array $rules): void
         progressRows($pdo, 'SELECT RELEASE_LOCK(?)', [$lock]);
     }
 }
+$favoriteCount = null;
+try {
+    $favoriteDb = require __DIR__ . '/../../includes/db.php';
+    $favoriteDb->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $favoriteQuery = $favoriteDb->prepare('SELECT COUNT(DISTINCT activity_name) FROM user_favorites WHERE user_id = ?');
+    $favoriteQuery->execute([$progressUserId]);
+    $favoriteCount = (int) $favoriteQuery->fetchColumn();
+} catch (PDOException $error) {
+    error_log($error->getMessage());
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../js/fitlife-appearance.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="progress-csrf" content="<?= htmlspecialchars($progressCsrf, ENT_QUOTES, 'UTF-8') ?>">
     <title>FitLife | Progress</title>
     <link rel="stylesheet" href="../css/progress.css">
     <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/sidebar.css?v=1">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
-    <script src="../js/progress.js?v=database" defer></script>
+    <script src="../js/progress.js?v=appearance" defer></script>
+    <link rel="stylesheet" href="../css/fitlife-appearance.css">
 </head>
 <body>
 <div class="app">
@@ -283,16 +296,14 @@ function ensureProgressAchievements(PDO $pdo, array $rules): void
             <a class="nav-item" href="schedule.php">▦ &nbsp; Schedule</a>
             <a class="nav-item" href="nutrition.php">♡ &nbsp; Nutrition</a>
             <a class="nav-item active" href="progress.php" aria-current="page">▥ &nbsp; Progress</a>
+            <a class="nav-item" href="community.php">✦ &nbsp; Community</a>
         </nav>
         <div class="small-label second">ACCOUNT</div>
         <nav>
             <a class="nav-item" href="profile.php">♙ &nbsp; Profile</a>
             <a class="nav-item" href="settings.php">⚙ &nbsp; Settings</a>
         </nav>
-        <div class="sidebar-bottom">
-            <div class="avatar">FL</div>
-            <div><strong><?= htmlspecialchars((string) ($_SESSION['full_name'] ?? 'FitLife Member'), ENT_QUOTES, 'UTF-8') ?></strong><small>Your progress matters</small></div>
-        </div>
+        <?php require __DIR__ . '/../../includes/sidebar_identity.php'; ?>
     </aside>
 
     <main class="main-content">
@@ -330,7 +341,13 @@ function ensureProgressAchievements(PDO $pdo, array $rules): void
             <article class="stat-card"><span>◫</span><p>Scheduled Workouts</p><h2 id="scheduledStat">0</h2><small>All-time total</small></article>
             <article class="stat-card"><span>◎</span><p>Completion Rate</p><h2 id="rateStat">0%</h2><small>Scheduled sessions marked complete</small></article>
             <article class="stat-card"><span>★</span><p>Longest Streak</p><h2 id="longestStat">0</h2><small>Consecutive active days</small></article>
-            <article class="stat-card"><span>♡</span><p>Favorite Workout</p><h2 id="favoriteStat" class="small-stat">—</h2><small>Most completed type</small></article>
+            <article class="stat-card">
+                <span aria-hidden="true">♡</span>
+                <p>Favorite Workouts</p>
+                <h2 class="small-stat"><?= $favoriteCount ?? '—' ?></h2>
+                <a class="text-link" href="profile.php#favorite-workouts">View favorite workouts →</a>
+                <small>Most completed type: <strong id="favoriteStat">—</strong></small>
+            </article>
         </section>
 
         <section class="charts-grid">

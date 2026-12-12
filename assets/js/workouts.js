@@ -49,10 +49,10 @@ function renderWorkouts() {
         <span>• ${workout.level}</span>
       </div>
 
-      <a class="primary view-training-btn"
-         href="training.html?id=${encodeURIComponent(workout.id)}">
-         View Training →
-      </a>
+     <a class="primary view-training-btn"
+   href="training.php?id=${encodeURIComponent(workout.id)}">
+   View Training →
+</a>
     </article>
   `).join("");
 

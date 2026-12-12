@@ -1,0 +1,11 @@
+
+# Composer dependencies
+/vendor/
+
+# Private mail configuration
+/fitlife-mail.local.php
+
+# Environment files
+.env
+.env.*
+

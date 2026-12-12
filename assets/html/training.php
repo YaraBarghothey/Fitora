@@ -1,21 +1,24 @@
-<?php require __DIR__ . '/../../includes/sidebar_account.php'; ?>
+<?php require_once __DIR__ . '/../../includes/auth_check.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../js/fitlife-appearance.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#100d1c">
+
 
     <title>FitLife | Training</title>
 
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/training.css">
+    <link rel="stylesheet" href="../css/sidebar.css?v=1">
 
     <script>
         if (localStorage.getItem("fitlifeSetupComplete") !== "true") {
-            window.location.replace("welcome.html");
+            window.location.replace("welcome.php");
         }
     </script>
+    <link rel="stylesheet" href="../css/fitlife-appearance.css">
 </head>
 
 <body>
@@ -40,39 +43,33 @@
                 ◈ &nbsp; Workouts
             </a>
 
-            <a class="nav-item" href="index.php">
+            <a class="nav-item" href="schedule.php">
                 ▦ &nbsp; Schedule
             </a>
 
-            <a class="nav-item" href="index.php">
+            <a class="nav-item" href="nutrition.php">
                 ♡ &nbsp; Nutrition
             </a>
 
-            <a class="nav-item" href="index.php">
+            <a class="nav-item" href="progress.php">
                 ▥ &nbsp; Progress
             </a>
+            <a class="nav-item" href="community.php">✦ &nbsp; Community</a>
         </nav>
 
         <div class="small-label second">ACCOUNT</div>
 
         <nav>
-            <a class="nav-item" href="index.php">
+            <a class="nav-item" href="profile.php">
                 ♙ &nbsp; Profile
             </a>
 
-            <a class="nav-item" href="index.php">
+            <a class="nav-item" href="settings.php">
                 ⚙ &nbsp; Settings
             </a>
         </nav>
 
-        <div class="sidebar-bottom">
-            <div class="avatar">FL</div>
-
-            <div>
-                <strong>FitLife Member</strong>
-                <small>Personal account</small>
-            </div>
-        </div>
+        <?php require __DIR__ . '/../../includes/sidebar_identity.php'; ?>
 
         <div class="sidebar-note">
             <span>💜</span>

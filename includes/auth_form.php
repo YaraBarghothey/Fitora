@@ -7,6 +7,8 @@ if (!isset($isSignup)) {
 
 $full_name = $full_name ?? '';
 $email = $email ?? '';
+$username = $username ?? '';
+$identifier = $identifier ?? $email;
 $error = $error ?? '';
 $success = $success ?? '';
 
@@ -16,6 +18,7 @@ $success = $success ?? '';
 <html lang="en">
 
 <head>
+    <script src="../js/fitlife-appearance.js"></script>
 
     <meta charset="UTF-8">
 
@@ -28,8 +31,9 @@ $success = $success ?? '';
 
     <link rel="stylesheet" href="../css/auth.css">
 
-    <script src="../js/auth.js" defer></script>
+    <script src="../js/auth-password.js" defer></script>
 
+    <link rel="stylesheet" href="../css/fitlife-appearance.css">
 </head>
 
 <body>
@@ -79,10 +83,10 @@ $success = $success ?? '';
                                     x2="100%" y2="100%">
 
                         <stop offset="0%"
-                              stop-color="#e3ccff"/>
+                              style="stop-color: var(--fl-accent)"/>
 
                         <stop offset="100%"
-                              stop-color="#8050e5"/>
+                              style="stop-color: var(--fl-primary)"/>
 
                     </linearGradient>
 
@@ -118,7 +122,7 @@ $success = $success ?? '';
                     <path d="M0 20 H20 L30 5 L42 30
                              L55 15 L65 20 H100"
                           fill="none"
-                          stroke="#c59cff"
+                          style="stroke: var(--fl-primary)"
                           stroke-width="3"/>
 
                 </svg>
@@ -243,8 +247,8 @@ $success = $success ?? '';
             <span class="eyebrow">
 
                 <?= $isSignup
-                    ? 'GET STARTED'
-                    : 'WELCOME TO FITORA' ?>
+                        ? 'GET STARTED'
+                        : 'WELCOME TO FITORA' ?>
 
             </span>
 
@@ -252,8 +256,8 @@ $success = $success ?? '';
             <h2>
 
                 <?= $isSignup
-                    ? 'Create account'
-                    : 'Welcome back!' ?>
+                        ? 'Create account'
+                        : 'Welcome back!' ?>
 
             </h2>
 
@@ -261,17 +265,17 @@ $success = $success ?? '';
             <p class="subtitle">
 
                 <?= $isSignup
-                    ? 'Create your personal fitness space.'
-                    : 'Enter your details to access your account.' ?>
+                        ? 'Create your personal fitness space.'
+                        : 'Enter your details to access your account.' ?>
 
             </p>
 
 
-            <form id="authForm"
+            <form id="<?= $isSignup ? 'signupForm' : 'loginForm' ?>"
                   method="POST"
                   action="<?= $isSignup
-                      ? 'signup.php'
-                      : 'login.php' ?>">
+                          ? 'signup.php'
+                          : 'login.php' ?>">
 
                 <input type="hidden"
                        name="csrf_token"
@@ -302,24 +306,56 @@ $success = $success ?? '';
                 <?php endif; ?>
 
 
-                <!-- EMAIL -->
+                <?php if ($isSignup): ?>
 
-                <div class="field">
+                    <div class="field">
+                        <label for="username">Username</label>
+                        <input type="text"
+                               id="username"
+                               autocapitalize="none"
+                               spellcheck="false"
+                               name="username"
+                               placeholder="Choose a username"
+                               autocomplete="username"
+                               autocapitalize="none"
+                               spellcheck="false"
+                               minlength="3"
+                               maxlength="30"
+                               pattern="[A-Za-z0-9_]{3,30}"
+                               title="Use 3 to 30 letters, numbers or underscores."
+                               value="<?= e($username) ?>"
+                               required>
+                    </div>
 
-                    <label for="email">
-                        Email address
-                    </label>
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               placeholder="Enter your email"
+                               autocomplete="email"
+                               maxlength="150"
+                               value="<?= e($email) ?>"
+                               required>
+                    </div>
 
-                    <input type="email"
-                           id="email"
-                           name="email"
-                           placeholder="Enter your email"
-                           autocomplete="email"
-                           maxlength="254"
-                           value="<?= e($email) ?>"
-                           required>
+                <?php else: ?>
 
-                </div>
+                    <div class="field">
+                        <label for="identifier">Username or email</label>
+                        <input type="text"
+                               id="identifier"
+                               name="identifier"
+                               placeholder="Enter your username or email"
+                               autocomplete="username"
+                               autocapitalize="none"
+                               spellcheck="false"
+                               maxlength="150"
+                               value="<?= e($identifier) ?>"
+                               required>
+                    </div>
+
+                <?php endif; ?>
 
 
                 <!-- PASSWORD -->
@@ -338,12 +374,12 @@ $success = $success ?? '';
                                placeholder="Enter your password"
 
                                autocomplete="<?= $isSignup
-                                   ? 'new-password'
-                                   : 'current-password' ?>"
+                                       ? 'new-password'
+                                       : 'current-password' ?>"
 
-                            <?= $isSignup
-                                ? 'minlength="8"'
-                                : '' ?>
+                                <?= $isSignup
+                                        ? 'minlength="8"'
+                                        : '' ?>
 
                                required>
 
@@ -456,8 +492,8 @@ $success = $success ?? '';
                         class="primary-btn">
 
                     <?= $isSignup
-                        ? 'Create account'
-                        : 'Log in' ?>
+                            ? 'Create account'
+                            : 'Log in' ?>
 
                     <span>→</span>
 
@@ -465,6 +501,10 @@ $success = $success ?? '';
 
             </form>
 
+
+            <?php if (!$isSignup): ?>
+                <p class="switch-page"><a href="forgot_password.php">Forgot password?</a></p>
+            <?php endif; ?>
 
             <!-- SWITCH PAGE -->
 

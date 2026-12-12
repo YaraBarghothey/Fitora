@@ -65,6 +65,9 @@ try {
 
     $profileData = loadProfileData($profileDb, $profileUserId);
     $_SESSION['full_name'] = $profileData['fullName'];
+    $visibility = $profileDb->prepare('SELECT show_achievements FROM settings WHERE user_id = ?');
+    $visibility->execute([$profileUserId]);
+    $showAchievements = $visibility->fetchColumn();
 } catch (Throwable $error) {
     if ($profileDb instanceof PDO && $profileDb->inTransaction()) {
         $profileDb->rollBack();
@@ -95,7 +98,7 @@ try {
 function readProfileUser(PDO $db, int $userId, bool $lock = false): array
 {
     $query = $db->prepare(
-            'SELECT full_name, email, age, fitness_level, training_location, fitness_goal, favorite_activity, avatar
+            'SELECT full_name, email, age, fitness_level, training_location, fitness_goal, favorite_activity, avatar, password_hash
          FROM users WHERE user_id = ?' . ($lock ? ' FOR UPDATE' : '')
     );
     $query->execute([$userId]);
@@ -159,6 +162,14 @@ function saveProfileChanges(PDO $db, int $userId, array $account, array $input):
             $level = profileChoice(
                     $input['fitnessLevel'] ?? null, ['Beginner', 'Intermediate', 'Advanced'], $account['fitness_level'] ?? ''
             );
+            if (strcasecmp($email, $account['email']) !== 0) {
+                $currentPassword = $input['currentPassword'] ?? null;
+                if (!is_string($currentPassword) || $currentPassword === ''
+                        || !is_string($account['password_hash'])
+                        || !password_verify($currentPassword, $account['password_hash'])) {
+                    throw new DomainException('Enter your current password to change your email address.', 403);
+                }
+            }
             $emailCheck = $db->prepare('SELECT user_id FROM users WHERE email = ? AND user_id <> ? LIMIT 1');
             $emailCheck->execute([$email, $userId]);
             if ($emailCheck->fetchColumn() !== false) {
@@ -188,17 +199,34 @@ function saveProfileChanges(PDO $db, int $userId, array $account, array $input):
             if (!is_array($favorites)) {
                 throw new DomainException('Choose valid favorite workouts.', 422);
             }
-            $allowed = array_merge($activities, loadProfileData($db, $userId)['favorites']);
-            foreach ($favorites as $activity) {
-                if (!in_array($activity, $allowed, true)) {
+            $current = loadProfileData($db, $userId)['favorites'];
+            $previous = $input['previousFavorites'] ?? $current;
+            if (!is_array($previous)) {
+                throw new DomainException('Choose valid favorite workouts.', 422);
+            }
+            foreach (array_merge($previous, $favorites) as $activity) {
+                if (!is_string($activity) || !preg_match('/\A[^\p{Cc}]{1,100}\z/u', $activity)) {
                     throw new DomainException('Choose valid favorite workouts.', 422);
                 }
             }
-            $delete = $db->prepare('DELETE FROM user_favorites WHERE user_id = ?');
-            $delete->execute([$userId]);
-            $insert = $db->prepare('INSERT INTO user_favorites (user_id, activity_name) VALUES (?, ?)');
-            foreach (array_unique($favorites) as $activity) {
-                $insert->execute([$userId, $activity]);
+
+            $selected = array_unique($favorites);
+            $add = array_diff($selected, $previous, $current);
+            foreach ($add as $activity) {
+                if (!in_array($activity, $activities, true)) {
+                    throw new DomainException('Choose valid favorite workouts.', 422);
+                }
+            }
+            $delete = $db->prepare('DELETE FROM user_favorites WHERE user_id = ? AND activity_name = ?');
+            foreach (array_diff($previous, $selected) as $activity) {
+                $delete->execute([$userId, $activity]);
+            }
+            $insert = $db->prepare('INSERT INTO user_favorites (user_id, activity_name)
+                SELECT ?, ? WHERE NOT EXISTS (
+                    SELECT 1 FROM user_favorites WHERE user_id = ? AND activity_name = ?
+                )');
+            foreach ($add as $activity) {
+                $insert->execute([$userId, $activity, $userId, $activity]);
             }
             return;
     }
@@ -265,17 +293,20 @@ function sendProfileImage(?string $key): void
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../js/fitlife-appearance.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="profile-csrf" content="<?= htmlspecialchars($profileCsrf, ENT_QUOTES, 'UTF-8') ?>">
     <title>FitLife | My Profile</title>
     <link rel="stylesheet" href="../css/profile.css">
     <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/sidebar.css?v=1">
     <script id="profileData" type="application/json"><?= json_encode(
                 $profileData,
                 JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE
         ) ?></script>
-    <script src="../js/profile.js?v=database" defer></script>
+    <script src="../js/profile.js?v=protect-email" defer></script>
+    <link rel="stylesheet" href="../css/fitlife-appearance.css">
 </head>
 <body>
 
@@ -292,6 +323,7 @@ function sendProfileImage(?string $key): void
             <a class="nav-item" href="schedule.php">▦ &nbsp; Schedule</a>
             <a class="nav-item" href="nutrition.php">♡ &nbsp; Nutrition</a>
             <a class="nav-item" href="progress.php">▥ &nbsp; Progress</a>
+            <a class="nav-item" href="community.php">✦ &nbsp; Community</a>
         </nav>
 
         <div class="small-label second">ACCOUNT</div>
@@ -408,7 +440,7 @@ function sendProfileImage(?string $key): void
             </section>
 
             <!-- ACHIEVEMENTS -->
-            <section class="panel">
+            <section class="panel"<?= $showAchievements === false || (bool) $showAchievements ? '' : ' hidden' ?>>
                 <div class="section-heading">
                     <div>
                         <h3>My Achievements</h3>
@@ -485,7 +517,7 @@ function sendProfileImage(?string $key): void
         </div>
 
         <!-- FAVORITE WORKOUTS -->
-        <section class="panel favorites-panel">
+        <section class="panel favorites-panel" id="favorite-workouts">
             <div class="section-heading">
                 <div>
                     <h3>Favorite Workouts</h3>
@@ -544,6 +576,11 @@ function sendProfileImage(?string $key): void
                         <option value="Advanced">Advanced</option>
                     </select>
                 </div>
+            </div>
+
+            <div class="form-field" id="emailPasswordField" hidden>
+                <label for="emailCurrentPassword">Current password to change your email</label>
+                <input id="emailCurrentPassword" type="password" autocomplete="current-password">
             </div>
 
             <p class="required-note">Fields with * are required.</p>
@@ -636,7 +673,7 @@ function sendProfileImage(?string $key): void
             <button class="close-btn" type="button" data-close aria-label="Close">×</button>
         </div>
 
-        <div class="favorite-choice-grid">
+        <div class="favorite-choice-grid" id="favoriteChoiceGrid">
             <button type="button" class="favorite-choice" data-favorite="Strength Training">
                 <span class="choice-symbol">✦</span>
                 <strong>Strength Training</strong>

@@ -1,0 +1,384 @@
+:root {
+    color-scheme: light;
+    --fl-bg: #F7F3FA;
+    --fl-card: #FFFFFF;
+    --fl-secondary: #EDE5F5;
+    --fl-primary: #7041A6;
+    --fl-accent: #A77BFF;
+    --fl-text: #30243D;
+    --fl-muted: #756A80;
+    --fl-border: #D9C5EF;
+    --fl-on-primary: var(--fl-card);
+    --fl-shadow-strength: 9%;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --fl-bg: #100D18;
+    --fl-card: #21182D;
+    --fl-secondary: #352544;
+    --fl-primary: #A77BFF;
+    --fl-accent: #C19AFF;
+    --fl-text: #F5EFFB;
+    --fl-muted: #C5B7D2;
+    --fl-border: #513B66;
+    --fl-on-primary: var(--fl-bg);
+    --fl-shadow-strength: 35%;
+}
+
+:root {
+    --fl-success: #55B98A;
+    --fl-warning: #E6B85C;
+    --fl-error: #E47783;
+    --fl-info: #75A9E8;
+    --fl-radius: 16px;
+    --fl-control: 10px;
+    --fl-gap: clamp(14px, 2vw, 24px);
+    --fl-shadow: 0 8px 28px color-mix(in srgb, #100D18 var(--fl-shadow-strength), transparent);
+    --fl-field-border: color-mix(in srgb, var(--fl-muted) 60%, var(--fl-border));
+    --fl-soft-highlight: color-mix(in srgb, var(--fl-accent) 21%, var(--fl-card));
+    --fl-hero: linear-gradient(120deg, var(--fl-card) 35%, var(--fl-soft-highlight));
+    --fl-overlay: color-mix(in srgb, #100D18 72%, transparent);
+    --fl-font: 'DM Sans', system-ui, sans-serif;
+    --fl-display: Outfit, var(--fl-font);
+    --fl-motion: 160ms ease;
+}
+
+body {
+    background: var(--fl-bg);
+    color: var(--fl-text);
+    font-family: var(--fl-font);
+}
+
+body :is(h1, h2, h3) { font-family: var(--fl-display); }
+body :is(button, input, textarea, select) { font-family: inherit; }
+body :is(a, button, input, textarea, select, summary):focus-visible {
+    outline: 2px solid var(--fl-primary);
+    outline-offset: 3px;
+}
+body :is(input, textarea)::placeholder { color: var(--fl-muted); opacity: 1; }
+body :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress) { accent-color: var(--fl-primary); }
+
+body :is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"]), textarea, select) {
+    color-scheme: inherit;
+    background: var(--fl-card);
+    color: var(--fl-text);
+    border: 1px solid var(--fl-field-border);
+    border-radius: var(--fl-control);
+    max-width: 100%;
+}
+body input::file-selector-button {
+    font: inherit;
+    padding: .45rem .65rem;
+    margin-inline-end: .6rem;
+    border: 1px solid var(--fl-border);
+    border-radius: var(--fl-control);
+    background: var(--fl-secondary);
+    color: var(--fl-primary);
+    cursor: pointer;
+}
+body :is(button, .button, .btn, .primary-btn) { border-radius: var(--fl-control); }
+body button:disabled { opacity: .62; cursor: not-allowed; }
+body :is(dialog, [role="menu"], #dashboardNotifications) {
+    background: var(--fl-card);
+    color: var(--fl-text);
+    border-color: var(--fl-border);
+    border-radius: var(--fl-radius);
+    box-shadow: var(--fl-shadow);
+}
+body dialog::backdrop { background: var(--fl-overlay); }
+body #dashboardNotificationCount { background: var(--fl-primary); color: var(--fl-on-primary); }
+body #dashboardNotifications a { color: var(--fl-primary); }
+body :is(.toast, .training-toast) { background: var(--fl-secondary); color: var(--fl-text); border-color: var(--fl-border); }
+
+body :is(.success, .warning, .error, .info, .community-flash) {
+    --fl-status: var(--fl-info);
+    color: var(--fl-text);
+    border-color: var(--fl-status);
+    background: color-mix(in srgb, var(--fl-status) 16%, var(--fl-card));
+}
+body .success { --fl-status: var(--fl-success); }
+body .warning { --fl-status: var(--fl-warning); }
+body .error { --fl-status: var(--fl-error); }
+
+body .app > aside.sidebar[class] {
+    background: var(--fl-card);
+    border-color: var(--fl-border);
+    color: var(--fl-text);
+}
+body .app > aside.sidebar[class] > .logo { color: var(--fl-text); }
+body .app > aside.sidebar[class] > .logo span { color: var(--fl-primary); }
+body .app > aside.sidebar[class] > .small-label,
+body .app > aside.sidebar[class] > .sidebar-bottom small { color: var(--fl-muted); }
+body .app > aside.sidebar[class] > .sidebar-bottom { border-color: var(--fl-border); }
+body .app > aside.sidebar[class] > .sidebar-bottom strong { color: var(--fl-text); }
+body .app > aside.sidebar[class] > .sidebar-bottom .avatar {
+    background: var(--fl-secondary);
+    color: var(--fl-primary);
+}
+body .app > aside.sidebar[class] > nav > .nav-item { color: var(--fl-muted); }
+body .app > aside.sidebar[class] > nav > .nav-item:hover,
+body .app > aside.sidebar[class] > nav > .nav-item.active {
+    background: var(--fl-secondary);
+    color: var(--fl-primary);
+    border-inline-start-color: var(--fl-primary);
+}
+
+body :is(.header-actions, .community-header-actions) { flex-wrap: wrap; }
+body .fitlife-theme-toggle {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid var(--fl-border);
+    border-radius: 50%;
+    margin: 0;
+    background: var(--fl-card);
+    color: var(--fl-primary);
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+}
+body .fitlife-theme-toggle:hover { background: var(--fl-secondary); border-color: var(--fl-primary); }
+.fitlife-theme-toolbar { display: flex; justify-content: end; padding-bottom: 8px; }
+body .auth-header .fitlife-theme-toggle { margin-inline-start: .5rem; }
+body :is(.hero, .community-header, .profile-banner, .settings-banner, .visual-side) {
+    background: var(--fl-hero);
+    color: var(--fl-text);
+    border-color: var(--fl-border);
+    border-radius: var(--fl-radius);
+}
+body :is(.hero, .community-header, .profile-banner, .settings-banner, .visual-side) :is(h1, h2, h3) { color: var(--fl-text); }
+body :is(.hero, .community-header, .profile-banner, .settings-banner, .visual-side) :is(h1, h2) span { color: var(--fl-primary); }
+
+@media (prefers-reduced-motion: no-preference) {
+    body, body :is(.sidebar, .nav-item, .card, .community-card, .fitlife-theme-toggle, button, input, textarea, select) {
+        transition: background-color var(--fl-motion), color var(--fl-motion), border-color var(--fl-motion), box-shadow var(--fl-motion);
+    }
+}
+
+body :is(.panel, .stat, .stat-card, .chart-panel, .settings-card, .workout-card, .meal-card,
+         .badge-card, .community-card, .welcome-card, .training-video-card, .timer-card, .info-card) {
+    background: var(--fl-card);
+    color: var(--fl-text);
+    border: 1px solid var(--fl-border);
+    border-radius: var(--fl-radius);
+    box-shadow: var(--fl-shadow);
+}
+body :is(.header-date, .subtitle, .post-author time, .friend-count, .settings-card p, .section-heading p) {
+    color: var(--fl-muted);
+}
+body :is(.eyebrow, .section-tag, .member-label, .workout-type, .back-link, .text-link, .text-button) {
+    color: var(--fl-primary);
+}
+body :is(.primary, .primary-btn, .continue-btn, .training-btn.begin-btn, .filter-btn.active),
+body .community-main button.accent {
+    background: var(--fl-primary);
+    border-color: var(--fl-primary);
+    color: var(--fl-on-primary);
+}
+body :is(.primary, .primary-btn, .continue-btn, .training-btn.begin-btn):hover:not(:disabled),
+body .community-main button.accent:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--fl-primary) 87%, var(--fl-text));
+}
+body :is(.outline, .outline-btn, .secondary, .secondary-btn, .icon-btn, .filter-btn, .training-btn.complete-btn, .back-btn) {
+    background: var(--fl-secondary);
+    color: var(--fl-primary);
+    border: 1px solid var(--fl-border);
+}
+body :is(.outline, .outline-btn, .secondary, .secondary-btn, .icon-btn, .filter-btn:not(.active), .back-btn):hover {
+    background: var(--fl-soft-highlight);
+    border-color: var(--fl-primary);
+}
+body :is(.modal, .logout-modal, .delete-modal-box, .notification-panel) {
+    background: var(--fl-card);
+    color: var(--fl-text);
+    border-color: var(--fl-border);
+    border-radius: var(--fl-radius);
+    box-shadow: var(--fl-shadow);
+}
+body :is(.modal-overlay, .delete-modal) { background: var(--fl-overlay); }
+
+.community-main { --community-ink: var(--fl-text); --community-muted: var(--fl-muted); }
+body .community-header {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--fl-gap);
+    padding: clamp(20px, 3vw, 36px);
+    box-shadow: var(--fl-shadow);
+}
+body .community-header p { margin-top: .4rem; color: var(--fl-muted); }
+body .community-layout, body .chat-layout { gap: var(--fl-gap); }
+body .community-main :is(.community-shortcut, .chat-launch, .story-circle, .member-avatar) {
+    background: var(--fl-secondary);
+    color: var(--fl-primary);
+    border-color: var(--fl-border);
+}
+body .community-main :is(.community-shortcut, .chat-launch):hover,
+body .community-main .story-tile:hover .story-circle {
+    border-color: var(--fl-primary);
+    background: var(--fl-soft-highlight);
+}
+body .community-main :is(.chat-launch strong, .contact strong) { background: var(--fl-primary); color: var(--fl-on-primary); }
+body .community-main :is(.stories-panel, .community-rail .rail-card) { background: var(--fl-card); color: var(--fl-text); }
+body .community-main :is(.stories-panel summary, .rail-card .text-link) { color: var(--fl-primary); }
+body .community-main #post-composer { border-top: 2px solid var(--fl-primary); }
+body .community-main .post-photo { object-fit: contain; }
+body .community-main :is(textarea, input[type="search"], input[type="text"]) {
+    background: var(--fl-bg);
+    color: var(--fl-text);
+    border-color: var(--fl-field-border);
+    color-scheme: inherit;
+}
+body .community-main :is(.contact.current, .contact:hover) { background: var(--fl-secondary); color: var(--fl-text); }
+body .community-main .conversation { border-radius: var(--fl-radius); min-width: 0; }
+body .community-main .message-list { direction: ltr; }
+body .community-main .message-row { align-self: flex-start; width: fit-content; }
+body .community-main .message-row.mine { align-self: flex-end; }
+body .community-main .message.mine { background: var(--fl-primary); color: var(--fl-on-primary); }
+body .community-main .message.mine time { color: var(--fl-on-primary); }
+body .community-main .story-reply-preview { background: var(--fl-card); color: var(--fl-text); }
+body .community-main .story-dialog { background: var(--fl-card); color: var(--fl-text); }
+body .community-main .story-frame { background: var(--fl-hero); }
+body .community-main .story-view-header { background: color-mix(in srgb, var(--fl-card) 94%, transparent); }
+body .community-main .story-progress a::before { background: var(--fl-field-border); }
+body .community-main .story-progress :is(.seen, [aria-current])::before { background: var(--fl-primary); }
+body .community-main :is(.story-close, .story-navigation a, .story-caption, .story-options) {
+    background: color-mix(in srgb, var(--fl-card) 94%, transparent);
+    color: var(--fl-text);
+}
+body .community-main .story-options { border-top: 1px solid var(--fl-border); }
+
+:root[data-fitlife-page="auth"] body { margin: 0; }
+body .auth-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: min(100% - 32px, 75rem);
+    margin: 0 auto;
+    padding-block: 16px;
+}
+body .auth-header .logo { margin-inline-end: auto; color: var(--fl-text); text-decoration: none; }
+body .auth-header .logo span { color: var(--fl-primary); }
+body .auth-header .outline-btn { padding: .55rem .9rem; border-radius: var(--fl-control); text-decoration: none; }
+body .auth-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--fl-gap);
+    width: min(100% - 32px, 72rem);
+    margin: clamp(8px, 3vw, 32px) auto 32px;
+}
+body .auth-container :is(.visual-side, .form-side) {
+    border: 1px solid var(--fl-border);
+    border-radius: var(--fl-radius);
+    box-shadow: var(--fl-shadow);
+    padding: clamp(20px, 4vw, 48px);
+    min-width: 0;
+}
+body .auth-container .visual-side { display: grid; align-content: center; gap: 10px; }
+body .auth-container .form-side { background: var(--fl-card); color: var(--fl-text); }
+body .auth-container .form-content { width: min(100%, 27rem); margin-inline: auto; }
+body .auth-container .art { position: relative; display: grid; place-items: center; min-height: 170px; }
+body .auth-container .dumbbell { width: min(100%, 220px); max-height: 180px; }
+body .auth-container .art .floating { color: var(--fl-primary); background: var(--fl-card); border-color: var(--fl-border); }
+body .auth-container :is(.art .floating svg, .features svg, .form-icon svg, .toggle-password svg) {
+    width: 22px;
+    height: 22px;
+    color: var(--fl-primary);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+}
+body .auth-container .features { display: grid; gap: .55rem; color: var(--fl-muted); }
+body .auth-container .features div { display: flex; gap: .5rem; align-items: center; }
+body .auth-container .field { margin-bottom: 1rem; }
+body .auth-container label { display: block; margin-bottom: .4rem; }
+body .auth-container input { box-sizing: border-box; width: 100%; padding: .7rem; }
+body .auth-container .password-box { position: relative; }
+body .auth-container .password-box input { padding-inline-end: 2.75rem; }
+body .auth-container .toggle-password {
+    position: absolute;
+    inset-inline-end: .35rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    color: var(--fl-primary);
+    border: 0;
+    cursor: pointer;
+}
+body .auth-container .primary-btn { width: 100%; padding: .75rem; }
+body .auth-container a { color: var(--fl-primary); }
+body .auth-container :is(.switch-page, .subtitle, .visual-side p) { color: var(--fl-muted); }
+body .auth-container svg.dumbbell stop:first-child { stop-color: var(--fl-accent); }
+body .auth-container svg.dumbbell stop:last-child { stop-color: var(--fl-primary); }
+
+body :is(.welcome-main, .training-main) { min-width: 0; flex: 1; padding: clamp(16px, 3.5vw, 48px); }
+body .welcome-page { width: min(100%, 52rem); margin-inline: auto; text-align: center; }
+body .welcome-page .brand { display: inline-block; color: var(--fl-primary); font: 800 2rem var(--fl-display); text-decoration: none; }
+body .welcome-page .progress { display: flex; justify-content: center; gap: 8px; margin: 16px auto; }
+body .welcome-page .progress-step { width: 48px; height: 4px; border-radius: 999px; background: var(--fl-border); }
+body .welcome-page .progress-step.active { background: var(--fl-primary); }
+body .welcome-card { padding: clamp(18px, 4vw, 44px); }
+body .welcome-card .choice-grid,
+body .training-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--fl-gap); }
+body .welcome-card .choice-card {
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    padding: clamp(14px, 2vw, 24px);
+    background: var(--fl-secondary);
+    color: var(--fl-text);
+    border: 1px solid var(--fl-border);
+}
+body .welcome-card .choice-card:is(:hover, .active, .selected, [aria-pressed="true"]) {
+    background: var(--fl-soft-highlight);
+    border-color: var(--fl-primary);
+}
+body .welcome-card :is(.continue-btn, .back-btn, .choice-grid) { margin-top: 1rem; }
+body .welcome-card :is(.continue-btn, .back-btn), body .training-btn { padding: .65rem 1rem; }
+body .training-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--fl-gap); }
+body .training-main :is(.training-video-card, .timer-card, .info-card) { padding: var(--fl-gap); margin-block: 1rem; }
+body .training-main .video-area { background: var(--fl-secondary); border-radius: var(--fl-control); overflow: hidden; }
+body .training-main .video-area :is(iframe, video) { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; border: 0; }
+body .training-main .timer-track { overflow: hidden; background: var(--fl-secondary); border-radius: 999px; }
+body .training-main .timer-progress { height: 6px; background: var(--fl-primary); }
+
+@media (max-width: 760px) {
+    body .auth-container { grid-template-columns: minmax(0, 1fr); }
+    body .auth-container .form-side { grid-row: 1; }
+    body .community-header { align-items: flex-start; }
+    body .community-header-actions { width: 100%; }
+    body .community-main .conversation { padding: clamp(12px, 3vw, 20px); }
+    body .community-main .story-dialog { width: min(94vw, calc(88dvh * 0.5625)); }
+}
+
+:root[data-fitlife-page="index"] body main > header { flex-wrap: wrap; }
+:root[data-fitlife-page="index"] body main > header .header-actions {
+    display: flex;
+    min-width: 0;
+    gap: 8px;
+}
+
+@media (max-width: 760px) {
+    body .app > aside.sidebar[class] > nav[aria-label="Account"],
+    body .app > aside.sidebar[class] > .second + nav {
+        display: flex;
+    }
+}
+
+body .auth-header .logo { font: 800 1.65rem/1 var(--fl-display); letter-spacing: -.035em; }
+body .auth-container .eyebrow { font-size: .74rem; font-weight: 800; letter-spacing: .12em; }
+body .auth-container :is(h1, h2) { margin-block: .45em .25em; line-height: 1.15; }
+body .auth-container h1 span { color: var(--fl-primary); }
+body .auth-container .primary-btn { border: 1px solid var(--fl-primary); font-weight: 700; }
+:root[data-fitlife-page="auth"] body > footer {
+    width: min(100% - 32px, 72rem);
+    margin: 0 auto;
+    padding-block: 6px 24px;
+    text-align: center;
+    color: var(--fl-muted);
+    font-size: .875rem;
+}

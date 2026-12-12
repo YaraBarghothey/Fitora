@@ -190,6 +190,7 @@ function changeNutritionMeal(PDO $pdo, int $userId, array $input): void
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../js/fitlife-appearance.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="nutrition-csrf" content="<?= htmlspecialchars($nutritionCsrf, ENT_QUOTES, 'UTF-8') ?>">
@@ -197,8 +198,10 @@ function changeNutritionMeal(PDO $pdo, int $userId, array $input): void
 
     <link rel="stylesheet" href="../css/nutrition.css">
     <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/sidebar.css?v=1">
 
     <script src="../js/nutrition.js?v=database" defer></script>
+    <link rel="stylesheet" href="../css/fitlife-appearance.css">
 </head>
 <body>
 
@@ -215,6 +218,7 @@ function changeNutritionMeal(PDO $pdo, int $userId, array $input): void
             <a href="schedule.php" class="nav-item">▦ &nbsp; Schedule</a>
             <a href="nutrition.php" class="nav-item active" aria-current="page">♡ &nbsp; Nutrition</a>
             <a href="progress.php" class="nav-item">▥ &nbsp; Progress</a>
+            <a class="nav-item" href="community.php">✦ &nbsp; Community</a>
         </nav>
 
         <div class="small-label second">ACCOUNT</div>
@@ -224,13 +228,7 @@ function changeNutritionMeal(PDO $pdo, int $userId, array $input): void
             <a href="settings.php" class="nav-item">⚙ &nbsp; Settings</a>
         </nav>
 
-        <div class="sidebar-bottom">
-            <div class="avatar">FL</div>
-            <div>
-                <strong><?= htmlspecialchars((string) ($_SESSION['full_name'] ?? 'FitLife Member'), ENT_QUOTES, 'UTF-8') ?></strong>
-                <small>Personal account</small>
-            </div>
-        </div>
+        <?php require __DIR__ . '/../../includes/sidebar_identity.php'; ?>
     </aside>
 
     <main class="main-content">

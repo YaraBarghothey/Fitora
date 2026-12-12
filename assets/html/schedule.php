@@ -219,6 +219,7 @@ function applyScheduleChange(PDO $pdo, int $userId, array $input): void
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../js/fitlife-appearance.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="schedule-csrf" content="<?= htmlspecialchars($scheduleCsrf, ENT_QUOTES, 'UTF-8') ?>">
@@ -226,7 +227,9 @@ function applyScheduleChange(PDO $pdo, int $userId, array $input): void
     <title>FitLife | Schedule</title>
     <link rel="stylesheet" href="../css/schedule.css">
     <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/sidebar.css?v=1">
     <script src="../js/schedule.js?v=generated-times" defer></script>
+    <link rel="stylesheet" href="../css/fitlife-appearance.css">
 </head>
 <body>
 
@@ -245,6 +248,7 @@ function applyScheduleChange(PDO $pdo, int $userId, array $input): void
             <a class="nav-item active" href="schedule.php" aria-current="page">▦ &nbsp; Schedule</a>
             <a class="nav-item" href="nutrition.php">♡ &nbsp; Nutrition</a>
             <a class="nav-item" href="progress.php">▥ &nbsp; Progress</a>
+            <a class="nav-item" href="community.php">✦ &nbsp; Community</a>
         </nav>
 
 
@@ -255,13 +259,7 @@ function applyScheduleChange(PDO $pdo, int $userId, array $input): void
             <a href="settings.php" class="nav-item">⚙ &nbsp; Settings</a>
         </nav>
 
-        <div class="sidebar-bottom">
-            <div class="avatar">FL</div>
-            <div>
-                <strong><?= htmlspecialchars((string) ($_SESSION['full_name'] ?? 'FitLife Member'), ENT_QUOTES, 'UTF-8') ?></strong>
-                <small>Personal account</small>
-            </div>
-        </div>
+        <?php require __DIR__ . '/../../includes/sidebar_identity.php'; ?>
     </aside>
 
     <!-- MAIN CONTENT -->
